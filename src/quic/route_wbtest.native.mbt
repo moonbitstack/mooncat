@@ -2,12 +2,12 @@
 fn long_header(dcid : Bytes) -> Bytes {
   let out = Buffer()
   out.write_byte(b'\xc3')
-  out.write_bytes(b"\x00\x00\x00\x01")
+  out.write_bytesview(b"\x00\x00\x00\x01")
   out.write_byte(dcid.length().to_byte())
-  out.write_bytes(dcid)
+  out.write_bytesview(dcid)
   out.write_byte(b'\x08')
-  out.write_bytes(b"clientid")
-  out.write_bytes(Bytes::make(1180, 0))
+  out.write_bytesview(b"clientid")
+  out.write_bytesview(Bytes::make(1180, 0))
   out.to_bytes()
 }
 

@@ -453,7 +453,7 @@ fn h2_response_headers(
   let add = (name : String, value : String) => {
     let lower = name.to_lower()
     if !h2_is_dropped_response_header(lower) {
-      sent.add(lower)
+      sent.insert(lower)
       out.push(@header.Header::of(lower, value))
     }
   }

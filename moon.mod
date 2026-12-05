@@ -1,6 +1,6 @@
 name = "moonbitstack/mooncat"
 
-version = "0.21.2"
+version = "0.21.3"
 
 readme = "README.md"
 
@@ -50,20 +50,20 @@ description = "A native ASGI server for MoonBit."
 preferred_target = "native"
 
 import {
-  "moonbitstack/moonasgi@0.11.3",
-  "moonbitlang/async@0.22.5",
-  "moonbitstack/moonbase@0.5.1",
-  "moonbitstack/mooncrypt@0.5.2",
-  "moonbitstack/mooncred@0.8.1",
-  "moonbitstack/moonjson@0.5.1",
-  "moonbitstack/moonlog@0.2.1",
-  "moonbitstack/moontls@0.10.4",
-  "moonbitstack/moonquic@0.4.1",
-  "moonbitstack/moonnet@0.2.2",
-  "moonbitstack/moonhttp@0.16.1",
-  "moonbitstack/moonurl@0.3.1",
-  "moonbitstack/moondate@0.2.1",
-  "moonbitstack/moonvar@0.3.1",
+  "moonbitstack/moonasgi@0.11.4",
+  "moonbitlang/async@0.22.11",
+  "moonbitstack/moonbase@0.5.2",
+  "moonbitstack/mooncrypt@0.5.3",
+  "moonbitstack/mooncred@0.8.2",
+  "moonbitstack/moonjson@0.5.2",
+  "moonbitstack/moonlog@0.2.2",
+  "moonbitstack/moontls@0.10.5",
+  "moonbitstack/moonquic@0.4.2",
+  "moonbitstack/moonnet@0.2.3",
+  "moonbitstack/moonhttp@0.16.2",
+  "moonbitstack/moonurl@0.3.2",
+  "moonbitstack/moondate@0.2.2",
+  "moonbitstack/moonvar@0.3.2",
 }
 
 source = "src"

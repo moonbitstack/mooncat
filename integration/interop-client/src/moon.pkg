@@ -9,7 +9,6 @@ import {
   "moonbitstack/moonfetch",
   "moonbitstack/moontls/tls",
   "moonbitstack/mooncred/x509",
-  "moonbitlang/async",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
 }

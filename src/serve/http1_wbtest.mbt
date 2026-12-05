@@ -99,7 +99,7 @@ async fn Inbox::exactly(self : Inbox, n : Int32) -> Bytes {
     if part.length() == 0 {
       break
     }
-    buf.write_bytes(part)
+    buf.write_bytesview(part)
   }
   buf.to_bytes()
 }
@@ -109,7 +109,7 @@ async fn Inbox::exactly(self : Inbox, n : Int32) -> Bytes {
 async fn Inbox::chunks(self : Inbox) -> Bytes {
   let buf = Buffer()
   while self.next_chunk() is Some(part) {
-    buf.write_bytes(part)
+    buf.write_bytesview(part)
   }
   buf.to_bytes()
 }
@@ -374,7 +374,7 @@ async fn head_while_waiting(
       let buf = Buffer()
       while !bytes_has(buf.to_bytes(), b"\r\n\r\n") {
         guard resp_r.read_some() is Some(piece) else { break }
-        buf.write_bytes(piece)
+        buf.write_bytesview(piece)
       }
       let head = buf.to_bytes()
       seen.val = true

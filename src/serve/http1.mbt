@@ -25,8 +25,8 @@ async fn Inbox::fill(self : Inbox) -> Bool {
   match self.reader.read_some() {
     Some(more) => {
       let buf = Buffer()
-      buf.write_bytes(self.held)
-      buf.write_bytes(more)
+      buf.write_bytesview(self.held)
+      buf.write_bytesview(more)
       self.held = buf.to_bytes()
       true
     }
@@ -368,11 +368,33 @@ async fn dispatch_http1(
   // length; HTTP/1.0 and HEAD have nowhere to put them.
   let trailing = Ref(false)
   let trailers : Array[@header.Header] = []
+  // A HEAD answer describes the GET it stands for (RFC 9110 §9.3.2): the length the app
+  // declares is the resource's, while the body it sends is empty.
+  let declared = () => {
+    for pair in resp_headers.val {
+      if pair.0.to_lower() == "content-length" {
+        return Some(pair.1)
+      }
+    }
+    None
+  }
+  let length_of = (sent : Int32) => {
+    match (is_head, declared()) {
+      (true, Some(length)) => length
+      _ => sent.to_string()
+    }
+  }
+  let head_framing = () => {
+    match declared() {
+      Some(length) => "content-length: \{length}\r\n\r\n"
+      None => "transfer-encoding: chunked\r\n\r\n"
+    }
+  }
   // The head framed as a stream, for when the app waits before its first body event.
   let stream_head = () => {
     started.val = true
     if is_head {
-      writer.write(head("transfer-encoding: chunked\r\n\r\n"))
+      writer.write(head(head_framing()))
       ended.val = true
     } else if is_http10 {
       close_delimited.val = true
@@ -433,7 +455,9 @@ async fn dispatch_http1(
         if !started.val {
           started.val = true
           if !more_body && !trailing.val {
-            writer.write(head("content-length: \{body.length()}\r\n\r\n"))
+            writer.write(
+              head("content-length: \{length_of(body.length())}\r\n\r\n"),
+            )
             if !is_head {
               writer.write(body)
             }
@@ -441,7 +465,7 @@ async fn dispatch_http1(
           } else if is_head {
             // A HEAD response carries the framing headers a GET would but no body,
             // and no chunk terminator; the head alone completes it.
-            writer.write(head("transfer-encoding: chunked\r\n\r\n"))
+            writer.write(head(head_framing()))
             ended.val = true
           } else if is_http10 {
             // No chunked on HTTP/1.0: frame the stream by closing the connection.
@@ -490,7 +514,7 @@ async fn dispatch_http1(
       resp_status.val = 500
       resp_headers.val = []
     }
-    writer.write(head("content-length: 0\r\n\r\n"))
+    writer.write(head("content-length: \{length_of(0)}\r\n\r\n"))
   } else if chunked.val && !ended.val && !failed.val {
     writer.write(@http1.last_chunk())
   }
@@ -527,7 +551,7 @@ async fn drain_pipe(r : @pipe.PipeRead) -> Bytes {
   let buf = Buffer()
   for ;; {
     match r.read_some() {
-      Some(chunk) => buf.write_bytes(chunk)
+      Some(chunk) => buf.write_bytesview(chunk)
       None => break
     }
   }
@@ -586,6 +610,63 @@ async test "http1: a HEAD request keeps content-length but suppresses the body" 
   assert_eq(bytes_has(head_resp, b"hi"), false)
   // A GET on the same app does include the body.
   assert_eq(bytes_has(run_h1(h1_req("HTTP/1.1")), b"hi"), true)
+}
+
+///|
+/// Drive `dispatch_http1` with an app that answers the way a HEAD handler should: the
+/// headers of the GET, `content-length` included, and no body at all.
+async fn run_head(
+  req : @http1.Request,
+  declared~ : String?,
+  stream~ : Bool,
+) -> Bytes {
+  let (req_r, req_w) = @pipe.pipe()
+  req_w.close()
+  let (resp_r, resp_w) = @pipe.pipe()
+  let headers = match declared {
+    Some(length) => [("content-type", "text/plain"), ("content-length", length)]
+    None => [("content-type", "text/plain")]
+  }
+  let app : @moonasgi.AsgiApp = (_scope, _receive, send) => {
+    send(
+      @moonasgi.Event::HttpResponseStart(status=200, headers~, trailers=false),
+    )
+    if !stream {
+      send(@moonasgi.Event::HttpResponseBody(body=b"", more_body=false))
+    }
+  }
+  let _ = dispatch_http1(app, req, Inbox::new(req_r), resp_w)
+  resp_w.close()
+  drain_pipe(resp_r)
+}
+
+///|
+async test "http1: a HEAD answer reports the length the app declares, not 0" {
+  let whole = run_head(
+    h1("HEAD", "HTTP/1.1", ""),
+    declared=Some("1234"),
+    stream=false,
+  )
+  assert_eq(bytes_has(whole, b"content-length: 1234"), true)
+  assert_eq(bytes_has(whole, b"content-length: 0"), false)
+  let bare = run_head(
+    h1("HEAD", "HTTP/1.1", ""),
+    declared=Some("1234"),
+    stream=true,
+  )
+  assert_eq(bytes_has(bare, b"content-length: 1234"), true)
+  let unsized = run_head(
+    h1("HEAD", "HTTP/1.1", ""),
+    declared=None,
+    stream=false,
+  )
+  assert_eq(bytes_has(unsized, b"content-length: 0"), true)
+  let get = run_head(
+    h1("GET", "HTTP/1.1", ""),
+    declared=Some("1234"),
+    stream=false,
+  )
+  assert_eq(bytes_has(get, b"content-length: 0"), true)
 }
 
 ///|

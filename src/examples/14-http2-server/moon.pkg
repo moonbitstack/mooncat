@@ -6,6 +6,5 @@ pkgtype(kind: "executable")
 import {
   "moonbitstack/mooncat",
   "moonbitstack/moonasgi",
-  "moonbitlang/async",
   "moonbitlang/core/env",
 }

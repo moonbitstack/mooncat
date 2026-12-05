@@ -365,6 +365,7 @@ it sees, one JSON line each; the playground is recorded from it.
 `scripts/interop/check_matrix.py` drives: `GET /<n>` is `n` bytes.
 `14-http2-server` is what `scripts/http2/check_h2spec.sh` runs h2spec against: all 146 cases pass in the clear and over TLS, and all 147 with its strict checks on.
 `17-event-stream` sends its head and its first event two seconds apart; `scripts/checks/check_event_stream.py` checks that a raw socket, httpx and curl (HTTP/1.1 and h2c) hold the head within a second.
+`18-reload` watches a directory with `reload_watch` and drives a graceful stop on change via `ShutdownHandle` (paired with `mctl serve --reload` for rebuilding and restarting the binary).
 `07-http3` serves HTTP/1.1, HTTP/2 and HTTP/3 on one port, and is what `scripts/http3/check_h3spec.sh` runs h3spec against: all 34 cases of its "HTTP/3 servers" section pass.
 
 ## Targets

@@ -132,7 +132,7 @@ async fn Peer::step(self : Peer) -> Unit {
         self.replies[stream].trailers.push(f.ascii())
       }
     Data(stream~, data~) => {
-      self.replies[stream].body.write_bytes(data)
+      self.replies[stream].body.write_bytesview(data)
       self.wire.acknowledge(stream, data.length())
     }
     End(stream~) => {
@@ -707,7 +707,7 @@ async fn h2_request(
           }
         }
       Data(stream~, data~) => {
-        acc.write_bytes(data)
+        acc.write_bytesview(data)
         wire.acknowledge(stream, data.length())
       }
       End(..) | Reset(..) | Closed => done = true

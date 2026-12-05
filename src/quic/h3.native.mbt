@@ -135,7 +135,7 @@ async fn H3::abort(self : H3, client : Client, code : @http3.Code) -> Unit {
 ///|
 fn join(a : Bytes, b : BytesView) -> Bytes {
   let out = Buffer()
-  out.write_bytes(a)
+  out.write_bytesview(a)
   out.write_bytesview(b)
   out.to_bytes()
 }

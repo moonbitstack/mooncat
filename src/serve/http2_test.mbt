@@ -32,8 +32,8 @@ async fn h2t_read_frame(reader : &@io.Reader) -> @http2.Frame {
     b""
   }
   let buf = @buffer.Buffer()
-  buf.write_bytes(head)
-  buf.write_bytes(payload)
+  buf.write_bytesview(head)
+  buf.write_bytesview(payload)
   let (frame, _consumed) = @http2.decode(buf.to_bytes())
   frame
 }
@@ -89,7 +89,7 @@ async fn h2t_get(port : Int32, path : String) -> (String, String, Bytes) {
         }
       }
       Data(data~, stream_id~, end_stream~, ..) => {
-        acc.write_bytes(data)
+        acc.write_bytesview(data)
         if data.length() > 0 {
           conn.write(
             @http2.Frame::WindowUpdate(stream_id~, increment=data.length()).encode(),

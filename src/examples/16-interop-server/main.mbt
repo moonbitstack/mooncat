@@ -71,7 +71,7 @@ async fn app(
   let held = Buffer()
   for ;; {
     guard receive() is HttpRequest(body~, more_body~) else { return }
-    held.write_bytes(body)
+    held.write_bytesview(body)
     if !more_body {
       break
     }

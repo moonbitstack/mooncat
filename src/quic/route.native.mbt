@@ -36,7 +36,7 @@ fn relay_frame(peer : String, datagram : BytesView) -> Bytes {
   let addr = @utf8.encode(peer)
   let out = Buffer()
   out.write_byte(addr.length().to_byte())
-  out.write_bytes(addr)
+  out.write_bytesview(addr)
   out.write_byte((datagram.length() >> 8).to_byte())
   out.write_byte(datagram.length().to_byte())
   out.write_bytesview(datagram)

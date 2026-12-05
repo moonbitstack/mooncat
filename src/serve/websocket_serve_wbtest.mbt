@@ -251,7 +251,7 @@ async fn ws_exchange(
       serve_websocket_raw(ws_raw_echo_app, req, reader, writer, config~)
       out_writer.close()
     })
-    collected.write_bytes(out_reader.read_all().binary())
+    collected.write_bytesview(out_reader.read_all().binary())
   })
   collected.to_bytes()
 }

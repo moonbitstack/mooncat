@@ -178,17 +178,17 @@ async test "read_message fails an over-long reassembled message with 1009" {
   @async.with_task_group(_g => {
     let buf = Buffer()
     // Three 4-byte fragments = 12 bytes, past a ceiling of 8, though no single frame is.
-    buf.write_bytes(
+    buf.write_bytesview(
       ({ fin: false, opcode: Binary, payload: b"aaaa", } : @ws.Frame).encode(
         mask=test_mask,
       ),
     )
-    buf.write_bytes(
+    buf.write_bytesview(
       ({ fin: false, opcode: Continuation, payload: b"bbbb", } : @ws.Frame).encode(
         mask=test_mask,
       ),
     )
-    buf.write_bytes(
+    buf.write_bytesview(
       ({ fin: true, opcode: Continuation, payload: b"cccc", } : @ws.Frame).encode(
         mask=test_mask,
       ),
