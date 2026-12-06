@@ -1,3 +1,4 @@
+try { if (performance.getEntriesByType?.("navigation")?.[0]?.type === "reload") sessionStorage.removeItem("mooncat-theme"); } catch {}
 /* Page furniture: the theme switch, the search box, copy buttons, and the rare
    alternate mark. Nothing here draws content of its own. */
 
@@ -29,7 +30,7 @@
   }
 
   try {
-    var saved = localStorage.getItem(KEY);
+    var saved = sessionStorage.getItem(KEY);
     if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
   } catch (e) {
     /* storage is optional; the system preference stands in */
@@ -42,7 +43,7 @@
       var next = (root.getAttribute("data-theme") || system()) === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       try {
-        localStorage.setItem(KEY, next);
+        sessionStorage.setItem(KEY, next);
       } catch (e) {
         /* ignore */
       }
