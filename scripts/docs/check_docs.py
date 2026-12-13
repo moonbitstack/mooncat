@@ -47,7 +47,7 @@ def normalise(text):
 
 # Packages that are deliberately not part of the reference. The banner is a
 # feature a program asks for, not an interface it programs against.
-UNDOCUMENTED = {"moonbitstack/mooncat/logo"}
+UNDOCUMENTED = {"moonbitstack/mooncat/logo", "moonbitstack/mooncat/laws"}
 
 
 def interfaces():
