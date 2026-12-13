@@ -1,6 +1,6 @@
 name = "moonbitstack/mooncat"
 
-version = "0.21.5"
+version = "0.21.6"
 
 readme = "README.md"
 
@@ -50,7 +50,7 @@ description = "A native ASGI server for MoonBit."
 preferred_target = "native"
 
 import {
-  "moonbitstack/moonasgi@0.13.1",
+  "moonbitstack/moonasgi@0.13.2",
   "moonbitlang/async@0.22.11",
   "moonbitstack/moonbase@0.5.3",
   "moonbitstack/mooncrypt@0.5.3",

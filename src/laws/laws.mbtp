@@ -1,0 +1,3 @@
+predicate valid_keepalive_window(secs : Int) {
+  secs >= 1 && secs <= 3600
+}

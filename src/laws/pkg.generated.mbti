@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncat/laws"
+
+// Values
+pub fn clamp_keepalive_secs(Int32) -> Int32
+
+pub fn is_server_error(Int32) -> Bool
+
+pub fn remaining_content_bytes(Int32, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

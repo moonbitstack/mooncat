@@ -163,3 +163,8 @@ async fn on_a_free_port(app : @moonasgi.AsgiApp) -> String {
   `Refuse`, so a server that never mentions early data never receives a replayable request.
 - The peers in the interoperability matrix — aioquic, quic-go and ngtcp2 — are crossed in the
   project's own CI; the pass table lives in the README.
+
+
+## Formal invariants & testing
+
+`moonbitstack/mooncat/laws` verifies keep-alive window clamping (`clamp_keepalive_secs`), server error classification (`is_server_error`), and content-length remaining bounds (`remaining_content_bytes`) with `moon prove src/laws`. Pair with `@moontest` in `for "test"` imports.
