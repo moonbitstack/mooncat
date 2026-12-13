@@ -81,7 +81,7 @@ pub fn Driver::spawn(self : Driver, g : @async.TaskGroup[Unit]) -> Unit {
   self.running = true
   g.spawn_bg(allow_failure=true, () => {
     let ended = try (self.app)(scope, receive, send) catch {
-      e => Raised(e)
+      e => Reply::Raised(e)
     } noraise {
       _ => Returned
     }
