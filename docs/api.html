@@ -79,7 +79,7 @@
       <li><a href="#moonbitstack-mooncat-lifespan">mooncat/lifespan (6)</a></li>
       <li><a href="#moonbitstack-mooncat-proxy">mooncat/proxy (1)</a></li>
       <li><a href="#moonbitstack-mooncat-serve">mooncat/serve (37)</a></li>
-      <li><a href="#moonbitstack-mooncat-cli">mooncat/cli (10)</a></li>
+      <li><a href="#moonbitstack-mooncat-cli">mooncat/cli (13)</a></li>
       <li><a href="#moonbitstack-mooncat-quic">mooncat/quic (13)</a></li>
     </ul>
   </div>
@@ -628,18 +628,33 @@ done : @aqueue.Queue[Unit]</pre>
 </div></details>
 </section>
 <section class="section pkg" id="moonbitstack-mooncat-cli">
-<h2 class="bar">mooncat/cli<span class="aside">10 items</span></h2>
+<h2 class="bar">mooncat/cli<span class="aside">13 items</span></h2>
 <p class="pkg-desc">The command line as a set of flags, and run(app) as a whole server program.</p>
 <h3 class="bar">Values</h3>
+<details class="item" id="cli--cli_spec" data-item="pub fn cli_spec(version? : String) -&gt; @mooncli.Spec">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn cli_spec(version? : String) -&gt; @mooncli.Spec</span></summary>
+<div class="body">
+<p>Declarative <code>mooncli</code> specification for <code>mooncat</code> supporting layered <code>Preset &lt; Config &lt; Env &lt; Cli</code> resolution and shell completion generation.</p>
+</div></details>
 <details class="item" id="cli--command" data-item="pub fn command(version? : String) -&gt; @argparse.Command">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn command(version? : String) -&gt; @argparse.Command</span></summary>
 <div class="body">
 <p>The command line, as <code>argparse</code> describes it.</p><p>Options carry no defaults on purpose: an absent flag must be distinguishable from one that happens to match the default, because everything not given is left as <code>parse</code> found it in <code>base</code>.</p><p>The default of <code>version</code> is the version in <code>moon.mod</code>: nothing in a running binary knows which version it was compiled from, so the number is a copy, and <code>scripts/checks/check_version.py</code> fails when the copy drifts.</p>
 </div></details>
+<details class="item" id="cli--completions" data-item="pub fn completions(@mooncli.Shell) -&gt; String">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn completions(@mooncli.Shell) -&gt; String</span></summary>
+<div class="body">
+<p>Generate shell completion script for <code>mooncat</code> CLI options.</p>
+</div></details>
 <details class="item" id="cli--parse" data-item="pub fn parse(ArrayView[String], base? : @config.Config) -&gt; Plan raise">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn parse(ArrayView[String], base? : @config.Config) -&gt; Plan raise</span></summary>
 <div class="body">
 <p>Read a command line into a <code>Plan</code>, starting from <code>base</code> and overriding only what was given.</p><p><code>--help</code> and <code>--version</code> are <code>argparse</code>&#x27;s: it prints and exits the process, as uvicorn and clap do, so they never come back here.</p><p>One wart worth stating: <code>Logger</code> is opaque, so <code>--log-level</code> and <code>--access-log</code> cannot adjust the one in <code>base</code> — either flag replaces it with a fresh logger at the level asked for, which drops a custom <code>write</code>. Neither flag leaves <code>base</code>&#x27;s logger alone.</p>
+</div></details>
+<details class="item" id="cli--parse_spec" data-item="pub fn parse_spec(ArrayView[String], env? : Map[String, String], config? : Map[String, String], base? : @config.Config) -&gt; CliOutcome raise">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn parse_spec(ArrayView[String], env? : Map[String, String], config? : Map[String, String], base? : @config.Config) -&gt; CliOutcome raise</span></summary>
+<div class="body">
+<p>Parse command-line arguments with layered <code>Config &lt; Env &lt; Cli</code> overrides over <code>base</code>, returning [<code>CliOutcome</code>].</p>
 </div></details>
 <details class="item" id="cli--run" data-item="pub async fn run(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, argv? : ArrayView[String], base? : @config.Config) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn run(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, argv? : ArrayView[String], base? : @config.Config) -&gt; Unit</span></summary>
@@ -756,7 +771,7 @@ done : @aqueue.Queue[Unit]</pre>
 <p>Send <code>data</code> as a single datagram to <code>to</code>.</p>
 </div></details>
 </section>
-<p class="api-count">120 public items across 7 packages.</p>
+<p class="api-count">123 public items across 7 packages.</p>
 <div class="pager"><a href="./playground.html">← Playground</a><a href="./index.html">Home →</a></div>
 </article></main>
 

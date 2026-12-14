@@ -12,6 +12,7 @@ import {
   "moonbitstack/mooncat",
   "moonbitstack/mooncat/quic",
   "moonbitstack/moonasgi",
+  "moonbitstack/mooncli",
   "moonbitstack/moonlog",
   "moonbitstack/moontls/record",
   "moonbitlang/core/argparse",
@@ -21,6 +22,7 @@ import {
 import {
   "moonbitstack/mooncat/cli",
   "moonbitstack/mooncat",
+  "moonbitstack/mooncli",
   "moonbitstack/moontls/record",
   "moonbitlang/core/argparse",
 } for "test"
@@ -35,6 +37,8 @@ options(
     "cli.mbt": [ "native", "wasm" ],
     "cli_test.mbt": [ "native", "wasm" ],
     "run.mbt": [ "native", "wasm" ],
+    "spec.mbt": [ "native", "wasm" ],
+    "spec_test.mbt": [ "native", "wasm" ],
     "http3_wasm.mbt": [ "wasm" ],
   },
 )

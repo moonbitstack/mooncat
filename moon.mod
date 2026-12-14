@@ -64,6 +64,7 @@ import {
   "moonbitstack/moonurl@0.3.2",
   "moonbitstack/moondate@0.2.3",
   "moonbitstack/moonvar@0.3.3",
+  "moonbitstack/mooncli@0.0.1",
 }
 
 source = "src"

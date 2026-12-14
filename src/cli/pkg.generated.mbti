@@ -7,13 +7,20 @@ import {
   "moonbitstack/moonasgi/spec",
   "moonbitstack/mooncat/config",
   "moonbitstack/mooncat/serve",
+  "moonbitstack/mooncli",
   "moonbitstack/moontls/record",
 }
 
 // Values
+pub fn cli_spec(version? : String) -> @mooncli.Spec
+
 pub fn command(version? : String) -> @argparse.Command
 
+pub fn completions(@mooncli.Shell) -> String
+
 pub fn parse(ArrayView[String], base? : @config.Config) -> Plan raise
+
+pub fn parse_spec(ArrayView[String], env? : Map[String, String], config? : Map[String, String], base? : @config.Config) -> CliOutcome raise
 
 pub async fn run(async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit, argv? : ArrayView[String], base? : @config.Config) -> Unit
 
@@ -34,6 +41,12 @@ pub fn Refused::to_string(Self) -> String
 pub impl Show for Refused
 
 // Types and methods
+pub(all) enum CliOutcome {
+  Run(Plan)
+  Help(String)
+  Version(String)
+}
+
 pub(all) struct Plan {
   config : @config.Config
   tls : @serve.TlsCert?
