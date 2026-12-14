@@ -159,8 +159,8 @@ window.SEARCH = [
   "lang": "en",
   "page": "API reference",
   "url": "api.html#moonbitstack-mooncat-config",
-  "heading": "mooncat/config 23 items",
-  "text": "The configuration record, the access and error log, and the HTTP date every response can carry. Values let let early_data_size : Int32 How much a client may send in 0-RTT under one ticket, in bytes: 16 KiB, room for a request head and a small body, small enoug"
+  "heading": "mooncat/config 24 items",
+  "text": "The configuration record, the access and error log, and the HTTP date every response can carry. Values let let config : Config Default server configuration preset. let let early_data_size : Int32 How much a client may send in 0-RTT under one ticket, in bytes: "
  },
  {
   "lang": "en",
@@ -362,8 +362,8 @@ window.SEARCH = [
   "lang": "zh",
   "page": "API 参考",
   "url": "zh/api.html#moonbitstack-mooncat-config",
-  "heading": "mooncat/config 23 项",
-  "text": "配置记录、访问与错误日志，以及每个响应可以带的 HTTP 日期。 值 let let early_data_size : Int32 How much a client may send in 0-RTT under one ticket, in bytes: 16 KiB, room for a request head and a small body, small enough that replaying one costs little. fn fn http_date(Int64) -> String "
+  "heading": "mooncat/config 24 项",
+  "text": "配置记录、访问与错误日志，以及每个响应可以带的 HTTP 日期。 值 let let config : Config Default server configuration preset. let let early_data_size : Int32 How much a client may send in 0-RTT under one ticket, in bytes: 16 KiB, room for a request head and a small body, small enough that "
  },
  {
   "lang": "zh",

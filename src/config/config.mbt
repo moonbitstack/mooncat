@@ -291,3 +291,7 @@ pub fn Config::new(
 pub fn Config::bind(self : Config) -> String {
   "\{self.host}:\{self.port}"
 }
+
+///|
+/// Default server configuration preset.
+pub let config : Config = Config::new()
