@@ -187,8 +187,8 @@ window.SEARCH = [
   "lang": "en",
   "page": "API reference",
   "url": "api.html#moonbitstack-mooncat-cli",
-  "heading": "mooncat/cli 10 items",
-  "text": "The command line as a set of flags, and run(app) as a whole server program. Values fn fn command(version? : String) -> @argparse.Command The command line, as argparse describes it. Options carry no defaults on purpose: an absent flag must be distinguishable fr"
+  "heading": "mooncat/cli 13 items",
+  "text": "The command line as a set of flags, and run(app) as a whole server program. Values fn fn cli_spec(version? : String) -> @mooncli.Spec Declarative mooncli specification for mooncat supporting layered Preset < Config < Env < Cli resolution and shell completion g"
  },
  {
   "lang": "en",
@@ -390,8 +390,8 @@ window.SEARCH = [
   "lang": "zh",
   "page": "API 参考",
   "url": "zh/api.html#moonbitstack-mooncat-cli",
-  "heading": "mooncat/cli 10 项",
-  "text": "命令行参数，以及把 run(app) 当作完整的服务器程序。 值 fn fn command(version? : String) -> @argparse.Command The command line, as argparse describes it. Options carry no defaults on purpose: an absent flag must be distinguishable from one that happens to match the default, because "
+  "heading": "mooncat/cli 13 项",
+  "text": "命令行参数，以及把 run(app) 当作完整的服务器程序。 值 fn fn cli_spec(version? : String) -> @mooncli.Spec Declarative mooncli specification for mooncat supporting layered Preset < Config < Env < Cli resolution and shell completion generation. fn fn command(version? : String) -> @ar"
  },
  {
   "lang": "zh",
