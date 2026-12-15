@@ -162,7 +162,21 @@ mooncat: --uds: the async transport binds TCP only
 ```
 
 `@cli.parse(argv)` returns the plan without opening anything, for a program that
-wants to look before it serves.
+wants to look before it serves. `@cli.cli_spec()`, `@cli.parse_spec`, and
+`@cli.completions` expose the typed `@mooncli.Spec` for layered
+`Config < Env < Cli` resolution and shell completion generation (see
+`src/examples/19-cli-spec`):
+
+```moonbit native
+fn parse_with_env(
+  argv : ArrayView[String],
+  env : Map[String, String],
+) -> @cli.CliOutcome raise {
+  let _spec = @cli.cli_spec()
+  let _bash = @cli.completions(@mooncli.Shell::Bash)
+  @cli.parse_spec(argv, env~)
+}
+```
 
 ## Certificates
 

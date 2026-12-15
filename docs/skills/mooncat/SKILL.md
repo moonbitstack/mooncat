@@ -158,7 +158,17 @@ async fn on_a_free_port(app : @moonasgi.AsgiApp) -> String {
 - `workers > 1` needs the kernel to share a port, which is Linux only. Elsewhere the server falls
   back to one process.
 - The command line is `@cli.run(app)`: it takes uvicorn's flags and refuses the ones the transport
-  cannot honour, saying why.
+  cannot honour, saying why. Use `@cli.cli_spec()`, `@cli.parse_spec`, and
+  `@cli.completions` (`src/examples/19-cli-spec`) when embedding the spec or
+  generating shell completions:
+
+```moonbit native
+fn resolve_cli(argv : ArrayView[String]) -> @cli.CliOutcome raise {
+  let _ = @cli.cli_spec()
+  let _ = @cli.completions(@mooncli.Shell::Bash)
+  @cli.parse_spec(argv)
+}
+```
 - HTTP/3 alone does not enable 0-RTT. `Config.early_data` is `Off` unless set to `Accept` or
   `Refuse`, so a server that never mentions early data never receives a replayable request.
 - The peers in the interoperability matrix — aioquic, quic-go and ngtcp2 — are crossed in the
