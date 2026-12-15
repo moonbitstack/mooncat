@@ -180,7 +180,7 @@ window.SEARCH = [
   "lang": "en",
   "page": "API reference",
   "url": "api.html#moonbitstack-mooncat-serve",
-  "heading": "mooncat/serve 37 items",
+  "heading": "mooncat/serve 51 items",
   "text": "The accept loop, HTTP/1.1, HTTP/2, WebSocket, TLS, workers and the graceful shutdown. Values let let alpn : Array[String] The application protocols a TLS listener offers, in preference order: HTTP/2 first, as hypercorn and nginx do, falling back to HTTP/1.1. f"
  },
  {
@@ -383,7 +383,7 @@ window.SEARCH = [
   "lang": "zh",
   "page": "API 参考",
   "url": "zh/api.html#moonbitstack-mooncat-serve",
-  "heading": "mooncat/serve 37 项",
+  "heading": "mooncat/serve 51 项",
   "text": "接受循环、HTTP/1.1、HTTP/2、WebSocket、TLS、多 worker 与优雅停机。 值 let let alpn : Array[String] The application protocols a TLS listener offers, in preference order: HTTP/2 first, as hypercorn and nginx do, falling back to HTTP/1.1. fn fn early_data(@spec.Scope) -> Bool Whe"
  },
  {
