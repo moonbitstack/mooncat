@@ -28,7 +28,7 @@ fn flg(name : String, about : String, env : String) -> @mooncli.FlagSpec {
 ///|
 /// Declarative `mooncli` specification for `mooncat` supporting layered
 /// `Preset < Config < Env < Cli` resolution and shell completion generation.
-pub fn cli_spec(version~ : String = "0.21.8") -> @mooncli.Spec {
+pub fn cli_spec(version~ : String = "0.21.9") -> @mooncli.Spec {
   @mooncli.Spec::of(
     "mooncat",
     version~,

@@ -29,7 +29,7 @@ test "parse_spec returns Help, Version, and generates shell completions" {
   guard @cli.parse_spec(["--version"]) is Version(ver) else {
     fail("expected Version")
   }
-  assert_true(ver.contains("0.21.8"))
+  assert_true(ver.contains("0.21.9"))
   let bash = @cli.completions(@mooncli.Shell::Bash)
   assert_true(bash.contains("mooncat"))
   assert_true(@cli.completions(@mooncli.Shell::Pwsh).contains("mooncat"))
