@@ -10,6 +10,10 @@ import {
   "moonbitstack/mooncred/x509",
   "moonbitstack/moonhttp/header",
   "moonbitstack/moonhttp/ws",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonsync/chan",
+  "moonbitstack/moonsync/lock",
+  "moonbitstack/moonsync/shm",
   "moonbitstack/moontls/record",
   "moonbitstack/moontls/tls",
 }
@@ -86,6 +90,27 @@ pub async fn TlsCert::load(Self, alpn? : Array[String], suites? : Array[@record.
 pub fn TlsCert::pem(String, String, password? : String) -> Self
 pub fn TlsCert::pkcs12(String, password? : String) -> Self
 pub async fn TlsCert::read(Self) -> (Array[Bytes], @x509.PrivateKey)
+
+pub struct WorkerControlPlane {
+  arena : @shm.ShmArena
+  drain : @lock.Drain
+  cancel : @moonsync.CancelToken
+  reload_gen : @chan.Watch[Int64]
+  mut gen : Int64
+}
+pub fn WorkerControlPlane::admit(Self) -> Bool
+pub fn WorkerControlPlane::begin_shutdown(Self) -> Unit
+pub fn WorkerControlPlane::bump_reload(Self) -> Int64
+pub fn WorkerControlPlane::child_token(Self) -> @moonsync.CancelToken
+pub fn WorkerControlPlane::free_slots(Self) -> Int32
+pub fn WorkerControlPlane::is_drained(Self) -> Bool
+pub fn WorkerControlPlane::leave(Self) -> Unit
+pub fn WorkerControlPlane::loan_control(Self, owner_pid? : Int32) -> @shm.ShmLoan raise @moonsync.SyncError
+pub fn WorkerControlPlane::new(slot_count? : Int32, slot_bytes? : Int32, backing_name? : String?) -> Self raise @moonsync.SyncError
+pub fn WorkerControlPlane::publish_control(Self, BytesView, owner_pid? : Int32) -> @shm.ShmSample raise @moonsync.SyncError
+pub fn WorkerControlPlane::reclaim_dead_workers(Self, is_alive? : (Int32) -> Bool) -> Int32
+pub fn WorkerControlPlane::subscribe_reload(Self) -> @chan.WatchRx[Int64]
+pub impl @moonsync.Closable for WorkerControlPlane
 
 // Type aliases
 

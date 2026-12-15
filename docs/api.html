@@ -78,7 +78,7 @@
       <li><a href="#moonbitstack-mooncat-config">mooncat/config (24)</a></li>
       <li><a href="#moonbitstack-mooncat-lifespan">mooncat/lifespan (6)</a></li>
       <li><a href="#moonbitstack-mooncat-proxy">mooncat/proxy (1)</a></li>
-      <li><a href="#moonbitstack-mooncat-serve">mooncat/serve (37)</a></li>
+      <li><a href="#moonbitstack-mooncat-serve">mooncat/serve (51)</a></li>
       <li><a href="#moonbitstack-mooncat-cli">mooncat/cli (13)</a></li>
       <li><a href="#moonbitstack-mooncat-quic">mooncat/quic (13)</a></li>
     </ul>
@@ -435,7 +435,7 @@ access : Bool</pre>
 </div></details>
 </section>
 <section class="section pkg" id="moonbitstack-mooncat-serve">
-<h2 class="bar">mooncat/serve<span class="aside">37 items</span></h2>
+<h2 class="bar">mooncat/serve<span class="aside">51 items</span></h2>
 <p class="pkg-desc">The accept loop, HTTP/1.1, HTTP/2, WebSocket, TLS, workers and the graceful shutdown.</p>
 <h3 class="bar">Values</h3>
 <details class="item" id="serve--alpn" data-item="pub let alpn : Array[String]">
@@ -626,6 +626,81 @@ done : @aqueue.Queue[Unit]</pre>
 <div class="body">
 <p>The chain, leaf first, and the key the files hold. A PKCS#12 file does not promise an order, so the certificate that holds the key&#x27;s public half is moved to the front.</p>
 </div></details>
+<details class="item" id="serve--WorkerControlPlane" data-item="pub struct WorkerControlPlane">
+<summary><span class="caret"></span><span class="kind">struct</span><span class="sig">struct WorkerControlPlane</span></summary>
+<div class="body">
+<p>Worker control plane coordinating shared-memory control payloads (<code>ShmArena</code>), graceful in-flight request draining (<code>Drain</code>), hierarchical cancellation (<code>CancelToken</code>), and config/reload generation broadcasts (<code>Watch[Int64]</code>).</p>
+<pre class="fields">arena : @shm.ShmArena
+drain : @lock.Drain
+cancel : @moonsync.CancelToken
+reload_gen : @chan.Watch[Int64]
+mut gen : Int64</pre>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-admit" data-item="pub fn WorkerControlPlane::admit(Self) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::admit(Self) -&gt; Bool</span></summary>
+<div class="body">
+<p>Admit an in-flight request if the control plane is not cancelled or draining.</p>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-begin_shutdown" data-item="pub fn WorkerControlPlane::begin_shutdown(Self) -&gt; Unit">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::begin_shutdown(Self) -&gt; Unit</span></summary>
+<div class="body">
+<p>Cancel all child tokens and close the drain gate to new requests.</p>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-bump_reload" data-item="pub fn WorkerControlPlane::bump_reload(Self) -&gt; Int64">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::bump_reload(Self) -&gt; Int64</span></summary>
+<div class="body">
+<p>Advance the reload generation counter and notify all <code>WatchRx</code> subscribers.</p>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-child_token" data-item="pub fn WorkerControlPlane::child_token(Self) -&gt; @moonsync.CancelToken">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::child_token(Self) -&gt; @moonsync.CancelToken</span></summary>
+<div class="body">
+<p>Derive a child <code>CancelToken</code> linked to this control plane&#x27;s shutdown.</p>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-free_slots" data-item="pub fn WorkerControlPlane::free_slots(Self) -&gt; Int32">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::free_slots(Self) -&gt; Int32</span></summary>
+<div class="body">
+<p>Return the number of currently free shared-memory slots.</p>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-is_drained" data-item="pub fn WorkerControlPlane::is_drained(Self) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::is_drained(Self) -&gt; Bool</span></summary>
+<div class="body">
+<p>Return whether shutdown has been requested and all admitted requests have left.</p>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-leave" data-item="pub fn WorkerControlPlane::leave(Self) -&gt; Unit">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::leave(Self) -&gt; Unit</span></summary>
+<div class="body">
+<p>Mark a previously admitted request as finished.</p>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-loan_control" data-item="pub fn WorkerControlPlane::loan_control(Self, owner_pid? : Int32) -&gt; @shm.ShmLoan raise @moonsync.SyncError">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::loan_control(Self, owner_pid? : Int32) -&gt; @shm.ShmLoan raise @moonsync.SyncError</span></summary>
+<div class="body">
+<p>Loan a shared-memory slot for <code>owner_pid</code> without publishing it yet.</p>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-new" data-item="pub fn WorkerControlPlane::new(slot_count? : Int32, slot_bytes? : Int32, backing_name? : String?) -&gt; Self raise @moonsync.SyncError">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::new(slot_count? : Int32, slot_bytes? : Int32, backing_name? : String?) -&gt; Self raise @moonsync.SyncError</span></summary>
+<div class="body">
+<p>Create a <code>WorkerControlPlane</code> with <code>slot_count</code> shared-memory slots of <code>slot_bytes</code> each.</p>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-publish_control" data-item="pub fn WorkerControlPlane::publish_control(Self, BytesView, owner_pid? : Int32) -&gt; @shm.ShmSample raise @moonsync.SyncError">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::publish_control(Self, BytesView, owner_pid? : Int32) -&gt; @shm.ShmSample raise @moonsync.SyncError</span></summary>
+<div class="body">
+<p>Loan a shared-memory slot for <code>owner_pid</code>, write <code>payload</code>, and publish a <code>ShmSample</code>.</p>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-reclaim_dead_workers" data-item="pub fn WorkerControlPlane::reclaim_dead_workers(Self, is_alive? : (Int32) -&gt; Bool) -&gt; Int32">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::reclaim_dead_workers(Self, is_alive? : (Int32) -&gt; Bool) -&gt; Int32</span></summary>
+<div class="body">
+<p>Reclaim slots owned by dead worker PIDs according to <code>is_alive</code>.</p>
+</div></details>
+<details class="item" id="serve--WorkerControlPlane-subscribe_reload" data-item="pub fn WorkerControlPlane::subscribe_reload(Self) -&gt; @chan.WatchRx[Int64]">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::subscribe_reload(Self) -&gt; @chan.WatchRx[Int64]</span></summary>
+<div class="body">
+<p>Subscribe to reload generation updates.</p>
+</div></details>
+<details class="item" id="serve--pub-impl-moonsync-Closa" data-item="pub impl @moonsync.Closable for WorkerControlPlane">
+<summary><span class="caret"></span><span class="kind">impl</span><span class="sig">impl @moonsync.Closable for WorkerControlPlane</span></summary>
+<div class="body">
+<p class="alias">From the <code>Show</code> implementation.</p>
+</div></details>
 </section>
 <section class="section pkg" id="moonbitstack-mooncat-cli">
 <h2 class="bar">mooncat/cli<span class="aside">13 items</span></h2>
@@ -771,7 +846,7 @@ done : @aqueue.Queue[Unit]</pre>
 <p>Send <code>data</code> as a single datagram to <code>to</code>.</p>
 </div></details>
 </section>
-<p class="api-count">123 public items across 7 packages.</p>
+<p class="api-count">137 public items across 7 packages.</p>
 <div class="pager"><a href="./playground.html">← Playground</a><a href="./index.html">Home →</a></div>
 </article></main>
 

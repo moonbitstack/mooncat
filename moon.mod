@@ -1,6 +1,6 @@
 name = "moonbitstack/mooncat"
 
-version = "0.21.9"
+version = "0.21.10"
 
 readme = "README.md"
 
@@ -59,7 +59,8 @@ import {
   "moonbitstack/moonlog@0.5.1",
   "moonbitstack/moontls@0.10.7",
   "moonbitstack/moonquic@0.4.2",
-  "moonbitstack/moonnet@0.4.0",
+  "moonbitstack/moonnet@0.4.1",
+  "moonbitstack/moonsync@0.0.2",
   "moonbitstack/moonhttp@0.16.3",
   "moonbitstack/moonurl@0.3.3",
   "moonbitstack/moondate@0.2.3",

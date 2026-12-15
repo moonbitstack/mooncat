@@ -17,6 +17,10 @@ import {
   "moonbitstack/moonlog",
   "moonbitstack/moondate",
   "moonbitstack/moonnet/tcp",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonsync/lock",
+  "moonbitstack/moonsync/chan",
+  "moonbitstack/moonsync/shm",
   "moonbitstack/moonbase/base64",
   "moonbitstack/moonjson",
   "moonbitstack/moontls/tls",
@@ -45,6 +49,8 @@ warnings = "-29"
 
 options(
   targets: {
+    "control_plane.mbt": [ "native", "wasm" ],
+    "control_plane_test.mbt": [ "native", "wasm" ],
     "extensions_wbtest.mbt": [ "native", "wasm" ],
     "http1.mbt": [ "native", "wasm" ],
     "http1_wbtest.mbt": [ "native", "wasm" ],
