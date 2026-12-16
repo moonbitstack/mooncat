@@ -15,10 +15,10 @@ pub struct WorkerControlPlane {
 pub fn WorkerControlPlane::new(
   slot_count~ : Int32 = 16,
   slot_bytes~ : Int32 = 4096,
-  backing_name~ : String? = None,
+  backing_name? : String,
 ) -> WorkerControlPlane raise @moonsync.SyncError {
   {
-    arena: @shm.ShmArena::new(slot_count~, slot_bytes~, backing_name~),
+    arena: @shm.ShmArena::new(slot_count~, slot_bytes~, backing_name?),
     drain: @lock.Drain::new(),
     cancel: @moonsync.CancelToken::new(),
     reload_gen: @chan.Watch::new(0L),
