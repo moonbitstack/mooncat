@@ -16,4 +16,4 @@ pub using @config {
 }
 
 ///|
-pub using @lifespan {type Driver, type LifespanError}
+pub using @lifespan {type Driver, type Broken}

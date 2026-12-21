@@ -2,8 +2,8 @@
 /// Raised when the lifespan protocol stops the boot or reports a failed shutdown: the application
 /// sent `lifespan.startup.failed` or `lifespan.shutdown.failed`, or it raised under
 /// `Lifespan::On`. Carries the application's message.
-pub suberror LifespanError {
-  LifespanError(String)
+pub suberror Broken {
+  Broken(String)
 }
 
 ///|
@@ -93,7 +93,7 @@ pub fn Driver::spawn(self : Driver, g : @async.TaskGroup[Unit]) -> Unit {
 ///|
 /// Run lifespan **startup**: send `lifespan.startup` and wait for the answer. Returns on
 /// `lifespan.startup.complete`, and when the application returns without answering. Raises
-/// `LifespanError` on `lifespan.startup.failed`, and on a failure of the application under
+/// `Broken` on `lifespan.startup.failed`, and on a failure of the application under
 /// `On`; under `Auto` such a failure means the application does not speak the protocol.
 pub async fn Driver::startup(self : Driver) -> Unit {
   guard self.running else { return }
@@ -103,7 +103,7 @@ pub async fn Driver::startup(self : Driver) -> Unit {
     Said(LifespanStartupFailed(message~)) => {
       self.logger.log(@moonlog.error, message)
       self.logger.log(@moonlog.error, "Application startup failed. Exiting.")
-      raise LifespanError(message)
+      raise Broken(message)
     }
     Raised(e) if self.mode is On => {
       self.logger.log(
@@ -111,7 +111,7 @@ pub async fn Driver::startup(self : Driver) -> Unit {
         "Exception in 'lifespan' protocol: " + e.to_string(),
       )
       self.logger.log(@moonlog.error, "Application startup failed. Exiting.")
-      raise LifespanError(e.to_string())
+      raise Broken(e.to_string())
     }
     Raised(_) =>
       self.logger.log(
@@ -124,7 +124,7 @@ pub async fn Driver::startup(self : Driver) -> Unit {
 
 ///|
 /// Run lifespan **shutdown**: send `lifespan.shutdown` and wait for the answer, unless the
-/// invocation has already ended. Raises `LifespanError` on `lifespan.shutdown.failed`, and on a
+/// invocation has already ended. Raises `Broken` on `lifespan.shutdown.failed`, and on a
 /// failure of the application under `On`.
 pub async fn Driver::shutdown(self : Driver) -> Unit {
   guard self.running else { return }
@@ -133,14 +133,14 @@ pub async fn Driver::shutdown(self : Driver) -> Unit {
   match self.replies.get() {
     Said(LifespanShutdownFailed(message~)) => {
       self.logger.log(@moonlog.error, message)
-      raise LifespanError(message)
+      raise Broken(message)
     }
     Raised(e) if self.mode is On => {
       self.logger.log(
         @moonlog.error,
         "Exception in 'lifespan' protocol: " + e.to_string(),
       )
-      raise LifespanError(e.to_string())
+      raise Broken(e.to_string())
     }
     _ => ()
   }

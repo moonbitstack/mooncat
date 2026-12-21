@@ -73,7 +73,7 @@ async test "auto: an application that fails on the lifespan scope is served with
 ///|
 async test "on: the same failure stops the boot" {
   let (lines, up, _, _) = cycle(http_only, On)
-  assert_true(up is Some(@lifespan.LifespanError(_)))
+  assert_true(up is Some(@lifespan.Broken(_)))
   assert_true(lines.contains("ERROR:     Application startup failed. Exiting."))
 }
 
@@ -100,7 +100,7 @@ async test "a startup the application reports failed raises its message in every
       ),
       mode,
     )
-    assert_true(up is Some(@lifespan.LifespanError("no db")))
+    assert_true(up is Some(@lifespan.Broken("no db")))
   }
 }
 
@@ -111,7 +111,7 @@ async test "a shutdown the application reports failed raises its message" {
     Auto,
   )
   assert_true(up is None)
-  assert_true(down is Some(@lifespan.LifespanError("leak")))
+  assert_true(down is Some(@lifespan.Broken("leak")))
 }
 
 ///|

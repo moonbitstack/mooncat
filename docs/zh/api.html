@@ -202,6 +202,11 @@
 <p>Serve over HTTPS with a TLS configuration built by the caller: the suites, the groups, the ALPN list and the certificates are all <code>server</code>&#x27;s. <code>serve_tls_config</code> is this with the configuration read from PEM files.</p>
 </div></details>
 <h3 class="bar">类型别名</h3>
+<details class="item" id="mooncat--pub-using-lifespan-typ" data-item="pub using @lifespan {type Broken}">
+<summary><span class="caret"></span><span class="kind">alias</span><span class="sig">using @lifespan {type Broken}</span></summary>
+<div class="body">
+<p class="alias">Re-exported from <code>mooncat/lifespan</code>; <a href="#lifespan--Broken">documented there</a>.</p>
+</div></details>
 <details class="item" id="mooncat--pub-using-config-type" data-item="pub using @config {type Config}">
 <summary><span class="caret"></span><span class="kind">alias</span><span class="sig">using @config {type Config}</span></summary>
 <div class="body">
@@ -226,11 +231,6 @@
 <summary><span class="caret"></span><span class="kind">alias</span><span class="sig">using @config {type Lifespan}</span></summary>
 <div class="body">
 <p class="alias">Re-exported from <code>mooncat/config</code>; <a href="#config--Lifespan">documented there</a>.</p>
-</div></details>
-<details class="item" id="mooncat--pub-using-lifespan-typ" data-item="pub using @lifespan {type LifespanError}">
-<summary><span class="caret"></span><span class="kind">alias</span><span class="sig">using @lifespan {type LifespanError}</span></summary>
-<div class="body">
-<p class="alias">Re-exported from <code>mooncat/lifespan</code>; <a href="#lifespan--LifespanError">documented there</a>.</p>
 </div></details>
 <details class="item" id="mooncat--pub-using-serve-type-L" data-item="pub using @serve {type Listening}">
 <summary><span class="caret"></span><span class="kind">alias</span><span class="sig">using @serve {type Listening}</span></summary>
@@ -390,11 +390,11 @@ access : Bool</pre>
 <h2 class="bar">mooncat/lifespan<span class="aside">6 项</span></h2>
 <p class="pkg-desc">lifespan 协议：应用在监听前被调用一次，退出前再一次。</p>
 <h3 class="bar">错误</h3>
-<details class="item" id="lifespan--LifespanError" data-item="pub suberror LifespanError">
-<summary><span class="caret"></span><span class="kind">error</span><span class="sig">suberror LifespanError</span></summary>
+<details class="item" id="lifespan--Broken" data-item="pub suberror Broken">
+<summary><span class="caret"></span><span class="kind">error</span><span class="sig">suberror Broken</span></summary>
 <div class="body">
 <p>Raised when the lifespan protocol stops the boot or reports a failed shutdown: the application sent <code>lifespan.startup.failed</code> or <code>lifespan.shutdown.failed</code>, or it raised under <code>Lifespan::On</code>. Carries the application&#x27;s message.</p>
-<pre class="fields">LifespanError(String)</pre>
+<pre class="fields">Broken(String)</pre>
 </div></details>
 <h3 class="bar">类型与方法</h3>
 <details class="item" id="lifespan--Driver" data-item="pub struct Driver">
@@ -411,7 +411,7 @@ access : Bool</pre>
 <details class="item" id="lifespan--Driver-shutdown" data-item="pub async fn Driver::shutdown(Self) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn Driver::shutdown(Self) -&gt; Unit</span></summary>
 <div class="body">
-<p>Run lifespan <b>shutdown</b>: send <code>lifespan.shutdown</code> and wait for the answer, unless the invocation has already ended. Raises <code>LifespanError</code> on <code>lifespan.shutdown.failed</code>, and on a failure of the application under <code>On</code>.</p>
+<p>Run lifespan <b>shutdown</b>: send <code>lifespan.shutdown</code> and wait for the answer, unless the invocation has already ended. Raises <code>Broken</code> on <code>lifespan.shutdown.failed</code>, and on a failure of the application under <code>On</code>.</p>
 </div></details>
 <details class="item" id="lifespan--Driver-spawn" data-item="pub fn Driver::spawn(Self, @async.TaskGroup[Unit]) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Driver::spawn(Self, @async.TaskGroup[Unit]) -&gt; Unit</span></summary>
@@ -421,7 +421,7 @@ access : Bool</pre>
 <details class="item" id="lifespan--Driver-startup" data-item="pub async fn Driver::startup(Self) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn Driver::startup(Self) -&gt; Unit</span></summary>
 <div class="body">
-<p>Run lifespan <b>startup</b>: send <code>lifespan.startup</code> and wait for the answer. Returns on <code>lifespan.startup.complete</code>, and when the application returns without answering. Raises <code>LifespanError</code> on <code>lifespan.startup.failed</code>, and on a failure of the application under <code>On</code>; under <code>Auto</code> such a failure means the application does not speak the protocol.</p>
+<p>Run lifespan <b>startup</b>: send <code>lifespan.startup</code> and wait for the answer. Returns on <code>lifespan.startup.complete</code>, and when the application returns without answering. Raises <code>Broken</code> on <code>lifespan.startup.failed</code>, and on a failure of the application under <code>On</code>; under <code>Auto</code> such a failure means the application does not speak the protocol.</p>
 </div></details>
 </section>
 <section class="section pkg" id="moonbitstack-mooncat-proxy">

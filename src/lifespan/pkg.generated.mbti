@@ -11,8 +11,8 @@ import {
 // Values
 
 // Errors
-pub suberror LifespanError {
-  LifespanError(String)
+pub suberror Broken {
+  Broken(String)
 }
 
 // Types and methods

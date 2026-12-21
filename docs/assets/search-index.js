@@ -167,7 +167,7 @@ window.SEARCH = [
   "page": "API reference",
   "url": "api.html#moonbitstack-mooncat-lifespan",
   "heading": "mooncat/lifespan 6 items",
-  "text": "The lifespan protocol: an application invoked once before the listener binds and once on the way out. Errors error suberror LifespanError Raised when the lifespan protocol stops the boot or reports a failed shutdown: the application sent lifespan.startup.faile"
+  "text": "The lifespan protocol: an application invoked once before the listener binds and once on the way out. Errors error suberror Broken Raised when the lifespan protocol stops the boot or reports a failed shutdown: the application sent lifespan.startup.failed or li"
  },
  {
   "lang": "en",
@@ -370,7 +370,7 @@ window.SEARCH = [
   "page": "API 参考",
   "url": "zh/api.html#moonbitstack-mooncat-lifespan",
   "heading": "mooncat/lifespan 6 项",
-  "text": "lifespan 协议：应用在监听前被调用一次，退出前再一次。 错误 error suberror LifespanError Raised when the lifespan protocol stops the boot or reports a failed shutdown: the application sent lifespan.startup.failed or lifespan.shutdown.failed , or it raised under Lifespan::On . Carries "
+  "text": "lifespan 协议：应用在监听前被调用一次，退出前再一次。 错误 error suberror Broken Raised when the lifespan protocol stops the boot or reports a failed shutdown: the application sent lifespan.startup.failed or lifespan.shutdown.failed , or it raised under Lifespan::On . Carries the app"
  },
  {
   "lang": "zh",
