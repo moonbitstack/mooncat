@@ -1,6 +1,6 @@
 name = "moonbitstack/mooncat"
 
-version = "0.23.0"
+version = "0.24.0"
 
 readme = "README.md"
 
@@ -42,7 +42,9 @@ keywords = [
   "unix-socket",
   "native",
   "cli",
-  "moonbit",
+  "granian",
+  "h3spec",
+  "autobahn",
 ]
 
 description = "A native ASGI server for MoonBit."
@@ -50,7 +52,7 @@ description = "A native ASGI server for MoonBit."
 preferred_target = "native"
 
 import {
-  "moonbitstack/moonasgi@0.14.2",
+  "moonbitstack/moonasgi@0.15.0",
   "moonbitlang/async@0.22.11",
   "moonbitstack/moonbase@0.6.0",
   "moonbitstack/mooncrypt@0.5.5",

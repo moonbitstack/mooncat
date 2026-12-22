@@ -7,4 +7,5 @@ test "mooncat formal laws" {
   assert_false(@laws.is_server_error(200))
   assert_eq(@laws.remaining_content_bytes(1024, 512), 512)
   assert_eq(@laws.remaining_content_bytes(1024, 2048), 0)
+  assert_true(@laws.server_error_is_valid_status(503))
 }

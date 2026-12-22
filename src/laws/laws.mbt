@@ -33,3 +33,13 @@ pub fn remaining_content_bytes(
     total - sent
   }
 }
+
+///|
+pub fn server_error_is_valid_status(
+  status : Int32,
+) -> Bool where {
+  proof_require: status >= 500 && status <= 599,
+  proof_ensure: r => r,
+} {
+  status >= 100 && status <= 599
+}

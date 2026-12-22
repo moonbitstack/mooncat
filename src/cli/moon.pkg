@@ -39,6 +39,6 @@ options(
     "run.mbt": [ "native", "wasm" ],
     "spec.mbt": [ "native", "wasm" ],
     "spec_test.mbt": [ "native", "wasm" ],
-    "http3_wasm.mbt": [ "wasm" ],
+    "h3wasm.mbt": [ "wasm" ],
   },
 )

@@ -8,6 +8,8 @@ pub fn is_server_error(Int32) -> Bool
 
 pub fn remaining_content_bytes(Int32, Int32) -> Int32
 
+pub fn server_error_is_valid_status(Int32) -> Bool
+
 // Errors
 
 // Types and methods
