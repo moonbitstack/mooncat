@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/mooncat/quic"
 
 import {
@@ -27,9 +27,7 @@ pub fn wall() -> Int64
 // Errors
 
 // Types and methods
-pub struct Endpoint {
-  // private fields
-}
+type Endpoint
 pub async fn Endpoint::bind(String) -> Self
 pub fn Endpoint::close(Self) -> Unit
 pub fn Endpoint::local_addr(Self) -> @socket.Addr

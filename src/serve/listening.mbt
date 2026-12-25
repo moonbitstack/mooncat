@@ -5,9 +5,9 @@
 ///|
 /// A listener's address, once there is one: pass it to a serving entry point and ask it later. A
 /// caller that asked for port 0 has no other way to learn which port the system gave it.
-pub struct Listening {
-  priv ready : @cond_var.Cond
-  priv mut addr : @socket.Addr?
+struct Listening {
+  ready : @cond_var.Cond
+  mut addr : @socket.Addr?
 }
 
 ///|

@@ -7,11 +7,11 @@
 
 ///|
 /// The serving process, as a listener beside the TCP one sees it.
-pub struct Site {
-  priv config : @config.Config
-  priv bound : @socket.Addr
-  priv load : Load
-  priv state : Map[String, Json]
+struct Site {
+  config : @config.Config
+  bound : @socket.Addr
+  load : Load
+  state : Map[String, Json]
 }
 
 ///|

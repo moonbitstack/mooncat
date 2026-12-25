@@ -94,7 +94,7 @@ def doc_comments(pkg_path):
                 continue
             if not stripped or stripped.startswith("#"):
                 continue
-            if stripped.startswith("pub ") and block:
+            if (stripped.startswith("pub ") or stripped.startswith("struct ")) and block:
                 key = declared_name(stripped)
                 if key and key not in docs:
                     docs[key] = "\n".join(block).strip()
@@ -132,6 +132,11 @@ def parse_interface(path):
             i += 1
             continue
         if not line.startswith("pub "):
+            if re.match(r"^type\s+[A-Za-z0-9_]+(?:\[[^\]]*\])?\s*$", line):
+                if section is None:
+                    section = "Types and methods"
+                    sections.setdefault(section, [])
+                sections[section].append({"kind": "type", "sig": line, "body": [], "methods": []})
             i += 1
             continue
         if section is None:

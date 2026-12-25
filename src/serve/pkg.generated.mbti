@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/mooncat/serve"
 
 import {
@@ -56,9 +56,7 @@ pub fn worker() -> Int32?
 // Errors
 
 // Types and methods
-pub struct Listening {
-  // private fields
-}
+type Listening
 pub async fn Listening::addr(Self) -> @socket.Addr
 pub fn Listening::bound(Self) -> Bool
 pub fn Listening::new() -> Self
@@ -71,9 +69,7 @@ pub fn ShutdownHandle::new() -> Self
 pub async fn ShutdownHandle::request_stop(Self) -> Unit
 pub async fn ShutdownHandle::shutdown(Self) -> Unit
 
-pub struct Site {
-  // private fields
-}
+type Site
 pub fn Site::admit(Self) -> Bool
 pub fn Site::bound(Self) -> @socket.Addr
 pub fn Site::config(Self) -> @config.Config

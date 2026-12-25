@@ -5,12 +5,12 @@
 
 ///|
 /// A QUIC endpoint: where datagrams come from and go to.
-pub struct Endpoint {
-  priv link : Link
-  priv serving : @socket.Addr
+struct Endpoint {
+  link : Link
+  serving : @socket.Addr
   // One writer at a time: the receive loop and the timer loop both flush, and a descriptor takes
   // one write at a time.
-  priv writing : @async.Mutex
+  writing : @async.Mutex
 }
 
 ///|

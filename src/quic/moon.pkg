@@ -46,3 +46,17 @@ import {
 // they need are unused.
 
 warnings = "-29"
+
+options(
+  targets: {
+    "app_stream_wbtest.mbt": [ "native" ],
+    "http3_connection_wbtest.mbt": [ "native" ],
+    "http3_wire_wbtest.mbt": [ "native" ],
+    "relay_wbtest.mbt": [ "native" ],
+    "route_wbtest.mbt": [ "native" ],
+    "send_loop_wbtest.mbt": [ "native" ],
+    "send_wire_wbtest.mbt": [ "native" ],
+    "handshake_wbtest.mbt": [ "native" ],
+    "udp_wbtest.mbt": [ "native" ],
+  },
+)

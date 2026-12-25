@@ -63,7 +63,8 @@ def interfaces():
             continue
         found[declared.group(1)] = [normalise(line).rstrip("{").strip()
                                     for line in text.splitlines()
-                                    if line.strip().startswith("pub ")]
+                                    if line.strip().startswith("pub ")
+                                    or re.match(r"^type\s+[A-Za-z0-9_]+(?:\[[^\]]*\])?\s*$", line.strip())]
     return found
 
 

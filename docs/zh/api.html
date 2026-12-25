@@ -524,8 +524,8 @@ access : Bool</pre>
 <p>This process&#x27;s worker number when a supervisor started it, <code>None</code> in a process the user started.</p>
 </div></details>
 <h3 class="bar">类型与方法</h3>
-<details class="item" id="serve--Listening" data-item="pub struct Listening">
-<summary><span class="caret"></span><span class="kind">struct</span><span class="sig">struct Listening</span></summary>
+<details class="item" id="serve--Listening" data-item="type Listening">
+<summary><span class="caret"></span><span class="kind">type</span><span class="sig">type Listening</span></summary>
 <div class="body">
 <p>A listener&#x27;s address, once there is one: pass it to a serving entry point and ask it later. A caller that asked for port 0 has no other way to learn which port the system gave it.</p>
 </div></details>
@@ -566,8 +566,8 @@ done : @aqueue.Queue[Unit]</pre>
 <div class="body">
 <p>Request a graceful shutdown and block until the server has drained in-flight requests, run lifespan shutdown, and closed the listener. Returns once the listen port is free again.</p>
 </div></details>
-<details class="item" id="serve--Site" data-item="pub struct Site">
-<summary><span class="caret"></span><span class="kind">struct</span><span class="sig">struct Site</span></summary>
+<details class="item" id="serve--Site" data-item="type Site">
+<summary><span class="caret"></span><span class="kind">type</span><span class="sig">type Site</span></summary>
 <div class="body">
 <p>The serving process, as a listener beside the TCP one sees it.</p>
 </div></details>
@@ -810,8 +810,8 @@ mut gen : Int64</pre>
 <p>The clock tickets and client certificates are judged at, in seconds since the Unix epoch.</p>
 </div></details>
 <h3 class="bar">类型与方法</h3>
-<details class="item" id="quic--Endpoint" data-item="pub struct Endpoint">
-<summary><span class="caret"></span><span class="kind">struct</span><span class="sig">struct Endpoint</span></summary>
+<details class="item" id="quic--Endpoint" data-item="type Endpoint">
+<summary><span class="caret"></span><span class="kind">type</span><span class="sig">type Endpoint</span></summary>
 <div class="body">
 <p>A QUIC endpoint: where datagrams come from and go to.</p>
 </div></details>
