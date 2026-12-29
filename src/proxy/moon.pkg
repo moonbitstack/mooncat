@@ -1,2 +1,15 @@
 // Forwarded-header handling (uvicorn's ProxyHeadersMiddleware): the client and
-// scheme a trusted proxy reports.
+// scheme a trusted proxy reports, with @moonip CIDR checks and PROXY Protocol v1/v2.
+import {
+  "moonbitstack/moonip",
+  "moonbitstack/moonnet/tcp",
+}
+
+warnings = "-29"
+
+options(
+  targets: {
+    "protocol.mbt": [ "native", "wasm" ],
+    "protocol_wbtest.mbt": [ "native", "wasm" ],
+  },
+)

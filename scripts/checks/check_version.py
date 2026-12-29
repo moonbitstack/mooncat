@@ -22,7 +22,7 @@ if manifest is None:
     sys.exit(1)
 declared = manifest.group(1)
 
-source = (ROOT / "src" / "cli" / "cli.mbt").read_text(encoding="utf-8")
+source = (ROOT / "src" / "cli" / "flags.mbt").read_text(encoding="utf-8")
 default = DEFAULT.search(source)
 if default is None:
     print("src/cli/cli.mbt no longer declares command(version~ : String = ...)")

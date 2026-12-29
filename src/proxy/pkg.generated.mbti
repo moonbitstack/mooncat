@@ -1,12 +1,33 @@
 // Generated file, DON'T EDIT IT
 package "moonbitstack/mooncat/proxy"
 
+import {
+  "moonbitstack/moonnet/tcp",
+}
+
 // Values
+pub fn is_trusted_ip(String, Array[String]) -> Bool
+
+pub fn parse_forwarded(String) -> (String?, String?)
+
+pub fn parse_proxy(BytesView) -> (ProxyHeader, Int32)?
+
+pub fn parse_v1(BytesView) -> (ProxyHeader, Int32)?
+
+pub fn parse_v2(BytesView) -> (ProxyHeader, Int32)?
+
 pub fn proxy_rewrite(Map[String, String], (String, Int32)?, String, trusted~ : Array[String], websocket? : Bool) -> ((String, Int32)?, String)
+
+pub fn strip_forwarded_for(String, Array[String]) -> String?
 
 // Errors
 
 // Types and methods
+pub(all) struct ProxyHeader {
+  info : @tcp.ProxyInfo
+  alpn : String?
+  authority : String?
+}
 
 // Type aliases
 

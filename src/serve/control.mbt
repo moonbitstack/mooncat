@@ -115,6 +115,18 @@ pub fn WorkerControlPlane::free_slots(self : WorkerControlPlane) -> Int32 {
 }
 
 ///|
+/// Broadcast a rotated TLS session ticket key over `ShmArena` and bump the reload generation.
+pub fn WorkerControlPlane::rotate_ticket_key(
+  self : WorkerControlPlane,
+  key : BytesView,
+  owner_pid~ : Int32 = @shm.current_pid(),
+) -> (@shm.ShmSample, Int64) raise @moonsync.SyncError {
+  let sample = self.publish_control(key, owner_pid~)
+  let gen = self.bump_reload()
+  (sample, gen)
+}
+
+///|
 pub impl @moonsync.Closable for WorkerControlPlane with fn close_sync(self) {
   self.begin_shutdown()
   self.arena.close()

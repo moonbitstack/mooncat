@@ -1,26 +1,91 @@
-// Forwarded-header handling (← uvicorn's `ProxyHeadersMiddleware`, which uvicorn installs by
-// default). Native-only because nothing but the server paths ever calls it.
+// Forwarded-header handling (← uvicorn's `ProxyHeadersMiddleware`), upgraded
+// with `@moonip` CIDR prefix checks, right-to-left `X-Forwarded-For` stripping,
+// and RFC 7239 `Forwarded` header parsing.
 
 ///|
-/// Whether a peer's forwarding headers are believed: its host appears in `trusted`, or `trusted`
-/// holds the wildcard `"*"`. A request with no known peer is never trusted — there is nothing to
-/// match, and defaulting to trust would make an unknown peer more privileged than a known one.
-fn is_trusted_proxy(client : (String, Int32)?, trusted : Array[String]) -> Bool {
-  let host = match client {
-    Some((h, _)) => h
-    None => ""
+/// Whether `host` matches any entry in `trusted` (exact IP, IPv4/IPv6 CIDR via
+/// `@moonip.Prefix`, or wildcard `"*"`).
+pub fn is_trusted_ip(host : String, trusted : Array[String]) -> Bool {
+  let parsed : @moonip.Addr? = Some(@moonip.Addr::parse(host[:])) catch {
+    _ => None
   }
   for t in trusted {
-    if t == "*" || (host != "" && t == host) {
+    if t == "*" {
       return true
+    }
+    if host == "" {
+      continue
+    }
+    if t == host {
+      return true
+    }
+    if t.contains("/") && parsed is Some(addr) {
+      let pref : @moonip.Prefix? = Some(
+        @moonip.Prefix::parse(t[:], strict=false),
+      ) catch {
+        _ => None
+      }
+      if pref is Some(prefix) && prefix.contains(addr) {
+        return true
+      }
     }
   }
   false
 }
 
 ///|
-/// The leftmost entry of an `X-Forwarded-For` chain — the original client. Each hop appends its
-/// own peer to the right, so the left end is the address furthest from this server.
+fn is_trusted_proxy(client : (String, Int32)?, trusted : Array[String]) -> Bool {
+  let host = match client {
+    Some((h, _)) => h
+    None => ""
+  }
+  for t in trusted {
+    if t == "*" {
+      return true
+    }
+  }
+  if host == "" {
+    return false
+  }
+  is_trusted_ip(host, trusted)
+}
+
+///|
+fn has_cidr(trusted : Array[String]) -> Bool {
+  trusted.any(t => t.contains("/"))
+}
+
+///|
+fn split_hops(raw : String) -> Array[String] {
+  let out : Array[String] = []
+  for part in raw.split(",") {
+    let trimmed = part.trim(chars=" \t").to_owned()
+    if trimmed.length() > 0 {
+      out.push(trimmed)
+    }
+  }
+  out
+}
+
+///|
+/// Strip trusted hops from right to left across an `X-Forwarded-For` chain
+/// using `@moonip` exact/CIDR matching. Returns the rightmost untrusted hop
+/// (or the leftmost hop if every hop is trusted).
+pub fn strip_forwarded_for(raw : String, trusted : Array[String]) -> String? {
+  let hops = split_hops(raw)
+  guard hops.length() > 0 else { return None }
+  let mut i = hops.length() - 1
+  while i > 0 {
+    if is_trusted_ip(hops[i], trusted) {
+      i -= 1
+    } else {
+      return Some(hops[i])
+    }
+  }
+  Some(hops[0])
+}
+
+///|
 fn first_forwarded(raw : String) -> String {
   let head = match raw.find(",") {
     Some(comma) => raw[0:comma].to_owned()
@@ -30,17 +95,63 @@ fn first_forwarded(raw : String) -> String {
 }
 
 ///|
-/// Rewrite a request's `client` and `scheme` from a trusted proxy's forwarding headers
-/// (← uvicorn's `ProxyHeadersMiddleware`).
-///
-/// Nothing is rewritten unless the peer itself is trusted: these headers are attacker-controlled,
-/// and believing them from an arbitrary client lets that client name any address it likes for a
-/// rate limiter, an allowlist or an audit log. Behind a proxy the peer is the proxy, which is why
-/// `forwarded_allow_ips` defaults to `127.0.0.1` and not to `*`.
-///
-/// `X-Forwarded-For` yields the chain's leftmost entry with port `0`, since a forwarded chain
-/// carries no port. `X-Forwarded-Proto` replaces the scheme, mapped to `wss`/`ws` for a WebSocket
-/// scope, whose scheme names differ from the `https`/`http` the header spells.
+/// Parse the first element of an RFC 7239 `Forwarded` header, extracting `for`
+/// and `proto` parameters.
+pub fn parse_forwarded(raw : String) -> (String?, String?) {
+  let first = first_forwarded(raw)
+  let mut client : String? = None
+  let mut proto : String? = None
+  for part in first.split(";") {
+    let kv = part.trim(chars=" \t").to_owned()
+    match kv.find("=") {
+      Some(eq) => {
+        let k = kv[0:eq].trim(chars=" \t").to_lower()
+        let v = kv[eq + 1:].trim(chars=" \t\"").to_owned()
+        if k == "for" && v.length() > 0 {
+          client = Some(strip_ip_port(v))
+        } else if k == "proto" && v.length() > 0 {
+          proto = Some(v.to_lower())
+        }
+      }
+      None => ()
+    }
+  }
+  (client, proto)
+}
+
+///|
+fn strip_ip_port(raw : String) -> String {
+  if raw.has_prefix("[") {
+    match raw.find("]") {
+      Some(end) => raw[1:end].to_owned()
+      None => raw
+    }
+  } else {
+    match raw.find(":") {
+      Some(colon) => raw[0:colon].to_owned()
+      None => raw
+    }
+  }
+}
+
+///|
+fn map_scheme(raw : String, websocket : Bool) -> String {
+  let p = raw.trim(chars=" \t").to_lower()
+  if websocket {
+    if p == "https" || p == "wss" {
+      "wss"
+    } else {
+      "ws"
+    }
+  } else {
+    p.to_owned()
+  }
+}
+
+///|
+/// Rewrite a request's `client` and `scheme` from a trusted proxy's forwarding
+/// headers (`Forwarded` RFC 7239 or `X-Forwarded-For` / `X-Forwarded-Proto`).
+/// When `trusted` contains a CIDR prefix, `X-Forwarded-For` is stripped right-to-left.
 pub fn proxy_rewrite(
   headers : Map[String, String],
   client : (String, Int32)?,
@@ -49,31 +160,36 @@ pub fn proxy_rewrite(
   websocket~ : Bool = false,
 ) -> ((String, Int32)?, String) {
   guard is_trusted_proxy(client, trusted) else { return (client, scheme) }
-  let rewritten = match headers.get("x-forwarded-for") {
-    Some(raw) => {
-      let first = first_forwarded(raw)
-      if first.length() > 0 {
-        Some((first, 0))
-      } else {
-        client
-      }
-    }
-    None => client
+  let (fwd_client, fwd_proto) = match headers.get("forwarded") {
+    Some(raw) => parse_forwarded(raw)
+    None => (None, None)
   }
-  let proto = match headers.get("x-forwarded-proto") {
-    Some(raw) => {
-      let p = raw.trim(chars=" \t").to_owned()
-      if websocket {
-        if p == "https" || p == "wss" {
-          "wss"
-        } else {
-          "ws"
+  let rewritten = match fwd_client {
+    Some(ip) => Some((ip, 0))
+    None =>
+      match headers.get("x-forwarded-for") {
+        Some(raw) => {
+          let chosen = if has_cidr(trusted) {
+            strip_forwarded_for(raw, trusted).unwrap_or("")
+          } else {
+            first_forwarded(raw)
+          }
+          if chosen.length() > 0 {
+            Some((chosen, 0))
+          } else {
+            client
+          }
         }
-      } else {
-        p
+        None => client
       }
-    }
-    None => scheme
+  }
+  let proto = match fwd_proto {
+    Some(p) => map_scheme(p, websocket)
+    None =>
+      match headers.get("x-forwarded-proto") {
+        Some(raw) => map_scheme(raw, websocket)
+        None => scheme
+      }
   }
   (rewritten, proto)
 }

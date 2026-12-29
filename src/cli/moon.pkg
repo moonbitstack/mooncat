@@ -34,8 +34,10 @@ warnings = "-29"
 
 options(
   targets: {
-    "cli.mbt": [ "native", "wasm" ],
     "cli_test.mbt": [ "native", "wasm" ],
+    "flags.mbt": [ "native", "wasm" ],
+    "parse.mbt": [ "native", "wasm" ],
+    "refused.mbt": [ "native", "wasm" ],
     "run.mbt": [ "native", "wasm" ],
     "spec.mbt": [ "native", "wasm" ],
     "spec_test.mbt": [ "native", "wasm" ],

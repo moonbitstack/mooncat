@@ -6,6 +6,16 @@ pub fn clamp_keepalive_secs(Int32) -> Int32
 
 pub fn is_server_error(Int32) -> Bool
 
+pub fn law_admission_bounded(Int32, Int32) -> Bool
+
+pub fn law_early_data_safe_gate(Int32, Bool) -> Bool
+
+pub fn law_flow_window_conservation(Int32, Int32, Int32) -> Int32
+
+pub fn law_goaway_stream_monotonic(Int32, Int32) -> Int32
+
+pub fn law_quic_cid_worker_routing(Int32, Int32) -> Int32
+
 pub fn remaining_content_bytes(Int32, Int32) -> Int32
 
 pub fn server_error_is_valid_status(Int32) -> Bool

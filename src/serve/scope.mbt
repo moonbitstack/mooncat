@@ -31,13 +31,14 @@ fn Link::plain() -> Link {
 /// server presented, PEM as the extension asks.
 fn tls_facts(conn : @tcp.Conn, chain : Array[Bytes]) -> @moonasgi.TlsExtension? {
   guard conn.tls() is Some(t) else { return None }
+  let client_cert_chain = conn.peer().map(pem)
   Some({
     server_cert: if chain.length() > 0 {
       Some(pem(chain[0]))
     } else {
       None
     },
-    client_cert_chain: [],
+    client_cert_chain,
     client_cert_name: None,
     client_cert_error: None,
     tls_version: Some(0x0304),

@@ -159,8 +159,8 @@ window.SEARCH = [
   "lang": "en",
   "page": "API reference",
   "url": "api.html#moonbitstack-mooncat-config",
-  "heading": "mooncat/config 24 items",
-  "text": "The configuration record, the access and error log, and the HTTP date every response can carry. Values let let config : Config Default server configuration preset. let let early_data_size : Int32 How much a client may send in 0-RTT under one ticket, in bytes: "
+  "heading": "mooncat/config 42 items",
+  "text": "The configuration record, the access and error log, and the HTTP date every response can carry. Values let let config : Config Default server configuration preset. let let early_data_size : Int32 How much a client may send in 0-RTT under one ticket, in bytes ("
  },
  {
   "lang": "en",
@@ -173,15 +173,15 @@ window.SEARCH = [
   "lang": "en",
   "page": "API reference",
   "url": "api.html#moonbitstack-mooncat-proxy",
-  "heading": "mooncat/proxy 1 items",
-  "text": "The client and scheme a trusted proxy reports, and the decision to believe it. Values fn fn proxy_rewrite(Map[String, String], (String, Int32)?, String, trusted~ : Array[String], websocket? : Bool) -> ((String, Int32)?, String) Rewrite a request's client and s"
+  "heading": "mooncat/proxy 7 items",
+  "text": "The client and scheme a trusted proxy reports, and the decision to believe it. Values fn fn is_trusted_ip(String, Array[String]) -> Bool Whether host matches any entry in trusted (exact IP, IPv4/IPv6 CIDR via @moonip.Prefix , or wildcard \"*\" ). fn fn parse_for"
  },
  {
   "lang": "en",
   "page": "API reference",
   "url": "api.html#moonbitstack-mooncat-serve",
-  "heading": "mooncat/serve 51 items",
-  "text": "The accept loop, HTTP/1.1, HTTP/2, WebSocket, TLS, workers and the graceful shutdown. Values let let alpn : Array[String] The application protocols a TLS listener offers, in preference order: HTTP/2 first, as hypercorn and nginx do, falling back to HTTP/1.1. f"
+  "heading": "mooncat/serve 83 items",
+  "text": "The accept loop, HTTP/1.1, HTTP/2, WebSocket, TLS, workers and the graceful shutdown. Values fn fn admission_error_class() -> @moonward.ErrorClass Classify an admission rejection into @moonward.ErrorClass::Exceeded . let let alpn : Array[String] The applicatio"
  },
  {
   "lang": "en",
@@ -362,8 +362,8 @@ window.SEARCH = [
   "lang": "zh",
   "page": "API 参考",
   "url": "zh/api.html#moonbitstack-mooncat-config",
-  "heading": "mooncat/config 24 项",
-  "text": "配置记录、访问与错误日志，以及每个响应可以带的 HTTP 日期。 值 let let config : Config Default server configuration preset. let let early_data_size : Int32 How much a client may send in 0-RTT under one ticket, in bytes: 16 KiB, room for a request head and a small body, small enough that "
+  "heading": "mooncat/config 42 项",
+  "text": "配置记录、访问与错误日志，以及每个响应可以带的 HTTP 日期。 值 let let config : Config Default server configuration preset. let let early_data_size : Int32 How much a client may send in 0-RTT under one ticket, in bytes (16 KiB). fn fn http_date(Int64) -> String Format a Unix-epoch millis"
  },
  {
   "lang": "zh",
@@ -376,15 +376,15 @@ window.SEARCH = [
   "lang": "zh",
   "page": "API 参考",
   "url": "zh/api.html#moonbitstack-mooncat-proxy",
-  "heading": "mooncat/proxy 1 项",
-  "text": "受信代理报告的客户端与 scheme，以及要不要相信它。 值 fn fn proxy_rewrite(Map[String, String], (String, Int32)?, String, trusted~ : Array[String], websocket? : Bool) -> ((String, Int32)?, String) Rewrite a request's client and scheme from a trusted proxy's forwarding headers (← uvic"
+  "heading": "mooncat/proxy 7 项",
+  "text": "受信代理报告的客户端与 scheme，以及要不要相信它。 值 fn fn is_trusted_ip(String, Array[String]) -> Bool Whether host matches any entry in trusted (exact IP, IPv4/IPv6 CIDR via @moonip.Prefix , or wildcard \"*\" ). fn fn parse_forwarded(String) -> (String?, String?) Parse the first el"
  },
  {
   "lang": "zh",
   "page": "API 参考",
   "url": "zh/api.html#moonbitstack-mooncat-serve",
-  "heading": "mooncat/serve 51 项",
-  "text": "接受循环、HTTP/1.1、HTTP/2、WebSocket、TLS、多 worker 与优雅停机。 值 let let alpn : Array[String] The application protocols a TLS listener offers, in preference order: HTTP/2 first, as hypercorn and nginx do, falling back to HTTP/1.1. fn fn early_data(@spec.Scope) -> Bool Whe"
+  "heading": "mooncat/serve 83 项",
+  "text": "接受循环、HTTP/1.1、HTTP/2、WebSocket、TLS、多 worker 与优雅停机。 值 fn fn admission_error_class() -> @moonward.ErrorClass Classify an admission rejection into @moonward.ErrorClass::Exceeded . let let alpn : Array[String] The application protocols a TLS listener offers, in pr"
  },
  {
   "lang": "zh",

@@ -1,20 +1,9 @@
-// Copyright 2026 Leo Cheng
-// SPDX-License-Identifier: Apache-2.0
-
-// The socket half of WebSocket. The codec is `moonhttp/ws`, which takes bytes and answers
-// with frames and messages; what is left here is reading those bytes off a stream and
-// writing back the frames the protocol owes, which is the one thing a codec must not do.
+// Streaming bridge for `@moonhttp/ws`. Frame header parsing, length validation,
+// and mask XOR decoding are 100% delegated to `@ws.decode` / `@ws.decode_extension`.
 
 ///|
-/// One frame off a stream (RFC 6455 §5.2).
-///
-/// The header is read in the order the format is laid out — two bytes, then the extended
-/// length, then the mask — and `@ws.check` runs on the header before the payload is read,
-/// so an enormous announced length is refused rather than allocated.
-///
-/// `client` is the server's position by default: a client's frames must be masked (§5.1),
-/// so reading a server's frames takes `client=false`. Raises `@ws.Refused` carrying the
-/// status the connection is then failed with, and passes the stream's end through.
+/// Read one WebSocket frame off `reader`, delegating frame parsing and unmasking
+/// to `@moonhttp/ws`.
 pub async fn read_frame(
   reader : &@io.Reader,
   client~ : Bool = true,
@@ -24,56 +13,57 @@ pub async fn read_frame(
 }
 
 ///|
-/// One frame, and whether RSV1 was set on it. With no extension negotiated (`extended` false) a set
-/// bit is a protocol error.
+/// Read one frame (optionally allowing RSV1 for `permessage-deflate`) by buffering
+/// the header/payload slice and calling `@ws.decode` / `@ws.decode_extension`.
+/// Header bounds are validated early via `@ws.check` / `@ws.check_extension` so an
+/// oversized length is refused before reading its payload.
 async fn next_frame(
   reader : &@io.Reader,
   client~ : Bool,
   limit~ : Int32,
   extended~ : Bool,
 ) -> (@ws.Frame, Bool) {
+  let buf = Buffer()
   let head = reader.read_exactly(2)
+  buf.write_bytesview(head)
   let b0 = head[0].to_int()
   let b1 = head[1].to_int()
   let mut len = (b1 & 0x7f).to_int64()
-  // `read_exactly` has delivered the whole width, so the reads cannot come up short.
   if len == 126L {
-    len = @fixed.read_u16(reader.read_exactly(2)[:]).unwrap().to_int64()
+    let ext = reader.read_exactly(2)
+    buf.write_bytesview(ext)
+    len = @fixed.read_u16(ext[:]).unwrap().to_int64()
   } else if len == 127L {
-    // Signed, so a length with the reserved top bit set comes out negative and
-    // `check` refuses it.
-    len = @fixed.read_u64(reader.read_exactly(8)[:])
-      .unwrap()
-      .reinterpret_as_int64()
+    let ext = reader.read_exactly(8)
+    buf.write_bytesview(ext)
+    len = @fixed.read_u64(ext[:]).unwrap().reinterpret_as_int64()
   }
-  let (opcode, rsv1) = if extended {
-    @ws.check_extension(b0, b1, len, client~, limit~)
+  if extended {
+    ignore(@ws.check_extension(b0, b1, len, client~, limit~))
   } else {
-    (@ws.check(b0, b1, len, client~, limit~), false)
+    ignore(@ws.check(b0, b1, len, client~, limit~))
   }
-  // `check` bounded it, so narrowing cannot truncate.
-  let n = len.to_int()
-  let mask = if (b1 & 0x80) != 0 { reader.read_exactly(4) } else { b"" }
-  let raw = reader.read_exactly(n)
-  let payload = if mask.length() == 4 {
-    let buf = Buffer()
-    for i = 0; i < n; i = i + 1 {
-      buf.write_byte((raw[i].to_int() ^ mask[i % 4].to_int()).to_byte())
+  if (b1 & 0x80) != 0 {
+    buf.write_bytesview(reader.read_exactly(4))
+  }
+  buf.write_bytesview(reader.read_exactly(len.to_int()))
+  let wire = buf.to_bytes()
+  if extended {
+    match @ws.decode_extension(wire[:], client~, limit~) {
+      Some((frame, _, rsv1)) => (frame, rsv1)
+      None => raise @ws.Refused::Protocol("incomplete websocket frame")
     }
-    buf.to_bytes()
   } else {
-    raw
+    match @ws.decode(wire[:], client~, limit~) {
+      Some((frame, _)) => (frame, false)
+      None => raise @ws.Refused::Protocol("incomplete websocket frame")
+    }
   }
-  ({ fin: (b0 & 0x80) != 0, opcode, payload, }, rsv1)
 }
 
 ///|
-/// One complete message off a stream, with the control frames between its fragments
-/// handled: a ping is answered on `writer`, a pong is dropped, and a close is echoed
-/// before the message comes back as that close.
-///
-/// This is the server's receive path, so every frame must arrive masked. The reply frames
-/// go out unmasked because a server must not mask (§5.1).
+/// Read one complete WebSocket message off `reader`, handling interleaved pings
+/// and close echoes on `writer`.
 pub async fn read_message(
   reader : &@io.Reader,
   writer : &@io.Writer,

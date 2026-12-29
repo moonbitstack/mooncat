@@ -130,3 +130,20 @@ test "proxy: an empty forwarded-for leaves the peer alone" {
   )
   assert_eq(client, peer)
 }
+
+///|
+test "proxy: CIDR right-to-left stripping blocks spoofed leftmost hop" {
+  let raw = "1.2.3.4, 198.51.100.9, 10.0.0.2, 10.0.0.1"
+  assert_eq(strip_forwarded_for(raw, ["10.0.0.0/8"]), Some("198.51.100.9"))
+  assert_true(is_trusted_ip("10.1.2.3", ["10.0.0.0/8"]))
+  assert_false(is_trusted_ip("198.51.100.9", ["10.0.0.0/8"]))
+}
+
+///|
+test "proxy: RFC 7239 Forwarded header parsing" {
+  let (client, proto) = parse_forwarded(
+    "for=\"192.0.2.60:8080\";proto=https;by=203.0.113.43",
+  )
+  assert_eq(client, Some("192.0.2.60"))
+  assert_eq(proto, Some("https"))
+}

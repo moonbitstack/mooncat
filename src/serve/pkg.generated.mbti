@@ -5,6 +5,7 @@ import {
   "moonbitlang/async/aqueue",
   "moonbitlang/async/io",
   "moonbitlang/async/socket",
+  "moonbitlang/core/deque",
   "moonbitstack/moonasgi/spec",
   "moonbitstack/mooncat/config",
   "moonbitstack/mooncred/x509",
@@ -16,12 +17,25 @@ import {
   "moonbitstack/moonsync/shm",
   "moonbitstack/moontls/record",
   "moonbitstack/moontls/tls",
+  "moonbitstack/moonward",
 }
 
 // Values
+pub fn admission_error_class() -> @moonward.ErrorClass
+
 pub let alpn : Array[String]
 
+pub fn decode_h2c_settings(Map[String, String]) -> Bytes?
+
 pub fn early_data(@spec.Scope) -> Bool
+
+pub fn early_data_allows(@config.EarlyData, String, ticket? : Bytes, register? : &StrikeRegister) -> Bool
+
+pub let h2c_upgrade_response : String
+
+pub fn is_h2_websocket(Array[@header.Header]) -> Bool
+
+pub fn is_h2c_upgrade(Map[String, String]) -> Bool
 
 pub async fn read_frame(&@io.Reader, client? : Bool, limit? : Int32) -> @ws.Frame
 
@@ -49,6 +63,8 @@ pub async fn serve_tls_config(async (@spec.Scope, async () -> @spec.Event, async
 
 pub async fn serve_tls_server(async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit, @config.Config, @tls.Server, listening? : Listening) -> Unit
 
+pub fn service_unavailable_h1(Int32) -> String
+
 pub async fn supervise(@config.Config, env? : Map[String, String]) -> Unit
 
 pub fn worker() -> Int32?
@@ -56,10 +72,52 @@ pub fn worker() -> Int32?
 // Errors
 
 // Types and methods
+pub struct AdaptiveAdmission {
+  limiter : @moonward.Limiter
+  leases : @deque.Deque[@moonward.Lease]
+  retry_secs : Int32
+}
+pub fn AdaptiveAdmission::flying(Self) -> Int32
+pub fn AdaptiveAdmission::limit(Self) -> Int32
+pub fn AdaptiveAdmission::new(rule? : @moonward.Rule, retry_secs? : Int32) -> Self
+pub fn AdaptiveAdmission::release(Self, Int64) -> Unit
+pub fn AdaptiveAdmission::retry_after(Self) -> Int32
+pub fn AdaptiveAdmission::try_admit(Self, Int64) -> Bool
+pub impl AdmissionPolicy for AdaptiveAdmission
+
+pub struct CertBox {
+  mut current : @tls.Server
+  mut generation : Int64
+}
+pub fn CertBox::generation(Self) -> Int64
+pub fn CertBox::get(Self) -> @tls.Server
+pub fn CertBox::new(@tls.Server) -> Self
+pub async fn CertBox::reload(Self, TlsCert, alpn? : Array[String], suites? : Array[@record.Suite], suites12? : Array[@record.Suite12], tickets? : @tls.Tickets, early? : Int32) -> Int64
+pub fn CertBox::swap(Self, @tls.Server) -> Int64
+
+pub struct GateAdmission {
+  gate : @moonward.Gate
+  retry_secs : Int32
+}
+pub fn GateAdmission::new(Int32, retry_secs? : Int32) -> Self
+pub fn GateAdmission::release(Self, Int64) -> Unit
+pub fn GateAdmission::retry_after(Self) -> Int32
+pub fn GateAdmission::try_admit(Self, Int64) -> Bool
+pub impl AdmissionPolicy for GateAdmission
+
 type Listening
 pub async fn Listening::addr(Self) -> @socket.Addr
 pub fn Listening::bound(Self) -> Bool
 pub fn Listening::new() -> Self
+
+pub struct MemoryStrike {
+  seen : Map[Bytes, Bool]
+  order : @deque.Deque[Bytes]
+  capacity : Int32
+}
+pub fn MemoryStrike::check_and_record(Self, Bytes) -> Bool
+pub fn MemoryStrike::new(capacity? : Int32) -> Self
+pub impl StrikeRegister for MemoryStrike
 
 pub struct ShutdownHandle {
   request : @aqueue.Queue[Unit]
@@ -105,9 +163,19 @@ pub fn WorkerControlPlane::loan_control(Self, owner_pid? : Int32) -> @shm.ShmLoa
 pub fn WorkerControlPlane::new(slot_count? : Int32, slot_bytes? : Int32, backing_name? : String) -> Self raise @moonsync.SyncError
 pub fn WorkerControlPlane::publish_control(Self, BytesView, owner_pid? : Int32) -> @shm.ShmSample raise @moonsync.SyncError
 pub fn WorkerControlPlane::reclaim_dead_workers(Self, is_alive? : (Int32) -> Bool) -> Int32
+pub fn WorkerControlPlane::rotate_ticket_key(Self, BytesView, owner_pid? : Int32) -> (@shm.ShmSample, Int64) raise @moonsync.SyncError
 pub fn WorkerControlPlane::subscribe_reload(Self) -> @chan.WatchRx[Int64]
 pub impl @moonsync.Closable for WorkerControlPlane
 
 // Type aliases
 
 // Traits
+pub(open) trait AdmissionPolicy {
+  fn try_admit(Self, Int64) -> Bool
+  fn release(Self, Int64) -> Unit
+  fn retry_after(Self) -> Int32
+}
+
+pub(open) trait StrikeRegister {
+  fn check_and_record(Self, Bytes) -> Bool
+}

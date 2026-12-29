@@ -182,6 +182,7 @@ pub fn parse_spec(
   let outcome = cli_spec().parse(argv, env~, config~)
   match outcome {
     Help(text) => Help(text)
+    Complete(items) => Help(items.map(c => c.value).join("\n"))
     Version(text) => Version(text)
     Run(resolved) => {
       let tls = spec_cert(resolved)

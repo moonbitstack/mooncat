@@ -4,5 +4,7 @@ import {
   "moonbitstack/moonhttp/ws",
   "moonbitstack/moonlog",
   "moonbitstack/moondate",
+  "moonbitstack/moonjson",
+  "moonbitstack/moonknob",
   "moonbitlang/async",
 }

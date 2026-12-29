@@ -67,6 +67,7 @@ async fn answer(
           _ => ()
         }
       }
+    WebTransport(_) => ()
   }
 }
 
@@ -126,6 +127,7 @@ fn peer_of(scope : @moonasgi.Scope) -> String {
   let client = match scope {
     Http(http) => http.client
     WebSocket(ws) => ws.client
+    WebTransport(wt) => wt.client
     Lifespan(_) => None
   }
   match client {
@@ -163,6 +165,14 @@ fn scope_json(scope : @moonasgi.Scope) -> Json {
         "headers": pairs(ws.headers),
       })
     Lifespan(_) => Json::object({ "type": Json::string("lifespan") })
+    WebTransport(wt) =>
+      Json::object({
+        "type": Json::string("webtransport"),
+        "http_version": Json::string(wt.http_version),
+        "scheme": Json::string(wt.scheme),
+        "path": Json::string(wt.path),
+        "headers": pairs(wt.headers),
+      })
   }
 }
 

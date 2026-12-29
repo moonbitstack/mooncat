@@ -255,7 +255,7 @@ test "early data is a word, and an unknown one is refused" {
   guard refusal(["--early-data", "maybe"]) is Some(@cli.Value(want~, ..)) else {
     fail("--early-data accepted a word it does not know")
   }
-  assert_eq(want, "accept, refuse or off")
+  assert_eq(want, "accept, safe-only, refuse or off")
 }
 
 ///|

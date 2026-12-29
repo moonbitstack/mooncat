@@ -3,6 +3,7 @@ package "moonbitstack/mooncat/config"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
   "moonbitstack/moonlog",
 }
 
@@ -15,6 +16,8 @@ pub fn http_date(Int64) -> String
 
 pub fn http_date_now() -> String
 
+pub fn is_safe_method(String) -> Bool
+
 pub let port : Int32
 
 pub fn reason(Int32) -> String
@@ -26,6 +29,30 @@ pub let ws_ping : Int32
 // Errors
 
 // Types and methods
+pub(all) struct AccessRecord {
+  client : String
+  verb : String
+  target : String
+  http_version : String
+  status : Int32
+  latency_ms : Int64
+  bytes_in : Int64
+  bytes_out : Int64
+  protocol : String
+  cipher_suite : Int32?
+  early_data : Bool
+  request_id : String?
+}
+pub fn AccessRecord::new(String, String, String, String, Int32, latency_ms? : Int64, bytes_in? : Int64, bytes_out? : Int64, protocol? : String, cipher_suite? : Int32, early_data? : Bool, request_id? : String) -> Self
+
+pub struct CombinedFormatter {
+  _unit : Unit
+}
+pub fn CombinedFormatter::format(Self, AccessRecord) -> String
+pub fn CombinedFormatter::new() -> Self
+pub impl AccessFormatter for CombinedFormatter
+
+#alias(ServerConfig)
 pub(all) struct Config {
   host : String
   port : Int32
@@ -45,9 +72,11 @@ pub(all) struct Config {
   max_head_size : Int32
   date_header : Bool
   proxy_headers : Bool
+  proxy_protocol : ProxyProtocol
   forwarded_allow_ips : Array[String]
   ws : WsConfig
   h2 : H2Config
+  h3 : H3Config
   lifespan : Lifespan
   cleartext : Bool
   workers : Int32
@@ -55,11 +84,14 @@ pub(all) struct Config {
   early_data_size : Int32
 }
 pub fn Config::bind(Self) -> String
-pub fn Config::new(host? : String, port? : Int32, backlog? : Int32, dual_stack? : Bool, reuse_addr? : Bool, server_headers? : Map[String, String], max_connections? : Int32, allow_failure? : Bool, graceful_timeout? : Int32, root_path? : String, logger? : Logger, timeout_keep_alive? : Int32, timeout_handshake? : Int32, limit_max_requests? : Int32, limit_concurrency? : Int32, max_head_size? : Int32, date_header? : Bool, proxy_headers? : Bool, forwarded_allow_ips? : Array[String], ws? : WsConfig, h2? : H2Config, lifespan? : Lifespan, cleartext? : Bool, workers? : Int32, early_data? : EarlyData, early_data_size? : Int32) -> Self
+pub fn Config::merge(Self, Self, wins? : @moonknob.Wins) -> Self
+pub fn Config::new(host? : String, port? : Int32, backlog? : Int32, dual_stack? : Bool, reuse_addr? : Bool, server_headers? : Map[String, String], max_connections? : Int32, allow_failure? : Bool, graceful_timeout? : Int32, root_path? : String, logger? : Logger, timeout_keep_alive? : Int32, timeout_handshake? : Int32, limit_max_requests? : Int32, limit_concurrency? : Int32, max_head_size? : Int32, date_header? : Bool, proxy_headers? : Bool, proxy_protocol? : ProxyProtocol, forwarded_allow_ips? : Array[String], ws? : WsConfig, h2? : H2Config, h3? : H3Config, lifespan? : Lifespan, cleartext? : Bool, workers? : Int32, early_data? : EarlyData, early_data_size? : Int32) -> Self
+pub fn Config::schema() -> @moonknob.KnobSchema
 
 #derive(Eq, @debug.Debug)
 pub(all) enum EarlyData {
   Accept
+  SafeOnly
   Refuse
   Off
 }
@@ -73,8 +105,29 @@ pub(all) struct H2Config {
   max_frame : Int32
   window : Int32
   connection_window : Int32
+  enable_connect_protocol : Bool
 }
-pub fn H2Config::new(max_streams? : Int32, max_header_list? : Int32, max_frame? : Int32, window? : Int32, connection_window? : Int32) -> Self
+pub fn H2Config::new(max_streams? : Int32, max_header_list? : Int32, max_frame? : Int32, window? : Int32, connection_window? : Int32, enable_connect_protocol? : Bool) -> Self
+
+pub(all) struct H3Config {
+  qpack_table_capacity : UInt64
+  qpack_blocked_streams : UInt64
+  max_field_section_size : UInt64
+  max_streams : UInt64
+  enable_connect_protocol : Bool
+  enable_webtransport : Bool
+  enable_datagram : Bool
+  high_water : UInt64
+  frame_size : Int32
+}
+pub fn H3Config::new(qpack_table_capacity? : UInt64, qpack_blocked_streams? : UInt64, max_field_section_size? : UInt64, max_streams? : UInt64, enable_connect_protocol? : Bool, enable_webtransport? : Bool, enable_datagram? : Bool, high_water? : UInt64, frame_size? : Int32) -> Self
+
+pub struct JsonFormatter {
+  _unit : Unit
+}
+pub fn JsonFormatter::format(Self, AccessRecord) -> String
+pub fn JsonFormatter::new() -> Self
+pub impl AccessFormatter for JsonFormatter
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Lifespan {
@@ -89,12 +142,26 @@ pub fn Lifespan::to_repr(Self) -> @debug.Repr
 pub struct Logger {
   out : @moonlog.Logger
   access : Bool
+  formatter : &AccessFormatter
 }
 pub fn Logger::access_line(Self, String, String, String, String, Int32) -> Unit
+pub fn Logger::access_record(Self, AccessRecord) -> Unit
 pub fn Logger::enabled(Self, @moonlog.Level) -> Bool
 pub fn Logger::log(Self, @moonlog.Level, String) -> Unit
-pub fn Logger::new(level? : @moonlog.Level, access? : Bool, write? : (String) -> Unit) -> Self
+pub fn Logger::new(level? : @moonlog.Level, access? : Bool, write? : (String) -> Unit, formatter? : &AccessFormatter) -> Self
 pub fn Logger::silent() -> Self
+pub fn Logger::with_formatter(Self, &AccessFormatter) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ProxyProtocol {
+  Off
+  V1
+  V2
+  Auto
+}
+pub fn ProxyProtocol::equal(Self, Self) -> Bool
+pub fn ProxyProtocol::not_equal(Self, Self) -> Bool
+pub fn ProxyProtocol::to_repr(Self) -> @debug.Repr
 
 pub(all) struct WsConfig {
   max_size : Int32
@@ -108,3 +175,6 @@ pub fn WsConfig::new(max_size? : Int32, max_queue? : Int32, ping_interval? : Int
 // Type aliases
 
 // Traits
+pub(open) trait AccessFormatter {
+  fn format(Self, AccessRecord) -> String
+}

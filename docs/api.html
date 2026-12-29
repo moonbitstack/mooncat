@@ -75,10 +75,10 @@
     <h2>Packages</h2>
     <ul>
       <li><a href="#moonbitstack-mooncat">mooncat (29)</a></li>
-      <li><a href="#moonbitstack-mooncat-config">mooncat/config (24)</a></li>
+      <li><a href="#moonbitstack-mooncat-config">mooncat/config (42)</a></li>
       <li><a href="#moonbitstack-mooncat-lifespan">mooncat/lifespan (6)</a></li>
-      <li><a href="#moonbitstack-mooncat-proxy">mooncat/proxy (1)</a></li>
-      <li><a href="#moonbitstack-mooncat-serve">mooncat/serve (51)</a></li>
+      <li><a href="#moonbitstack-mooncat-proxy">mooncat/proxy (7)</a></li>
+      <li><a href="#moonbitstack-mooncat-serve">mooncat/serve (83)</a></li>
       <li><a href="#moonbitstack-mooncat-cli">mooncat/cli (13)</a></li>
       <li><a href="#moonbitstack-mooncat-quic">mooncat/quic (13)</a></li>
     </ul>
@@ -119,7 +119,7 @@
 <details class="item" id="mooncat--early_data_size" data-item="pub let early_data_size : Int32">
 <summary><span class="caret"></span><span class="kind">let</span><span class="sig">let early_data_size : Int32</span></summary>
 <div class="body">
-<p>How much a client may send in 0-RTT under one ticket, in bytes: 16 KiB, room for a request head and a small body, small enough that replaying one costs little.</p>
+<p>How much a client may send in 0-RTT under one ticket, in bytes (16 KiB).</p>
 </div></details>
 <details class="item" id="mooncat--http_date" data-item="pub fn http_date(Int64) -&gt; String">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn http_date(Int64) -&gt; String</span></summary>
@@ -134,22 +134,22 @@
 <details class="item" id="mooncat--port" data-item="pub let port : Int32">
 <summary><span class="caret"></span><span class="kind">let</span><span class="sig">let port : Int32</span></summary>
 <div class="body">
-<p>The default port for the TCP serving entry points.</p><p>HTTP/1.1, WebSocket upgrades and HTTP/2 share one listener, told apart by ALPN under TLS and by the HTTP/2 preface in the clear. <code>quic_serve</code> takes an explicit UDP address; it may use the same number because UDP and TCP have separate port spaces.</p>
+<p>The default port for the TCP and UDP serving entry points.</p>
 </div></details>
 <details class="item" id="mooncat--proxy_rewrite" data-item="pub fn proxy_rewrite(Map[String, String], (String, Int32)?, String, trusted~ : Array[String], websocket? : Bool) -&gt; ((String, Int32)?, String)">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn proxy_rewrite(Map[String, String], (String, Int32)?, String, trusted~ : Array[String], websocket? : Bool) -&gt; ((String, Int32)?, String)</span></summary>
 <div class="body">
-<p>Rewrite a request&#x27;s <code>client</code> and <code>scheme</code> from a trusted proxy&#x27;s forwarding headers (← uvicorn&#x27;s <code>ProxyHeadersMiddleware</code>).</p><p>Nothing is rewritten unless the peer itself is trusted: these headers are attacker-controlled, and believing them from an arbitrary client lets that client name any address it likes for a rate limiter, an allowlist or an audit log. Behind a proxy the peer is the proxy, which is why <code>forwarded_allow_ips</code> defaults to <code>127.0.0.1</code> and not to <code>*</code>.</p><p><code>X-Forwarded-For</code> yields the chain&#x27;s leftmost entry with port <code>0</code>, since a forwarded chain carries no port. <code>X-Forwarded-Proto</code> replaces the scheme, mapped to <code>wss</code>/<code>ws</code> for a WebSocket scope, whose scheme names differ from the <code>https</code>/<code>http</code> the header spells.</p>
+<p>Rewrite a request&#x27;s <code>client</code> and <code>scheme</code> from a trusted proxy&#x27;s forwarding headers (<code>Forwarded</code> RFC 7239 or <code>X-Forwarded-For</code> / <code>X-Forwarded-Proto</code>). When <code>trusted</code> contains a CIDR prefix, <code>X-Forwarded-For</code> is stripped right-to-left.</p>
 </div></details>
 <details class="item" id="mooncat--read_frame" data-item="pub async fn read_frame(&amp;@io.Reader, client? : Bool, limit? : Int32) -&gt; @ws.Frame">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn read_frame(&amp;@io.Reader, client? : Bool, limit? : Int32) -&gt; @ws.Frame</span></summary>
 <div class="body">
-<p>One frame off a stream (RFC 6455 §5.2).</p><p>The header is read in the order the format is laid out — two bytes, then the extended length, then the mask — and <code>@ws.check</code> runs on the header before the payload is read, so an enormous announced length is refused rather than allocated.</p><p><code>client</code> is the server&#x27;s position by default: a client&#x27;s frames must be masked (§5.1), so reading a server&#x27;s frames takes <code>client=false</code>. Raises <code>@ws.Refused</code> carrying the status the connection is then failed with, and passes the stream&#x27;s end through.</p>
+<p>Read one WebSocket frame off <code>reader</code>, delegating frame parsing and unmasking to <code>@moonhttp/ws</code>.</p>
 </div></details>
 <details class="item" id="mooncat--read_message" data-item="pub async fn read_message(&amp;@io.Reader, &amp;@io.Writer, limit? : Int32) -&gt; @ws.Message">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn read_message(&amp;@io.Reader, &amp;@io.Writer, limit? : Int32) -&gt; @ws.Message</span></summary>
 <div class="body">
-<p>One complete message off a stream, with the control frames between its fragments handled: a ping is answered on <code>writer</code>, a pong is dropped, and a close is echoed before the message comes back as that close.</p><p>This is the server&#x27;s receive path, so every frame must arrive masked. The reply frames go out unmasked because a server must not mask (§5.1).</p>
+<p>Read one complete WebSocket message off <code>reader</code>, handling interleaved pings and close echoes on <code>writer</code>.</p>
 </div></details>
 <details class="item" id="mooncat--reload_watch" data-item="pub async fn reload_watch(String, async () -&gt; Unit) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn reload_watch(String, async () -&gt; Unit) -&gt; Unit</span></summary>
@@ -164,22 +164,22 @@
 <details class="item" id="mooncat--serve_config" data-item="pub async fn serve_config(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, listening? : @serve.Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_config(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, listening? : @serve.Listening) -&gt; Unit</span></summary>
 <div class="body">
-<p>Serve HTTP/1.1, HTTP/2 and HTTP/3 together under one certificate, TCP and UDP on the same port: the TCP side tells clients about HTTP/3 with <code>alt-svc</code> (RFC 7838).</p><p>With <code>workers</code> above 1 the TCP port is shared by the kernel, as for <code>serve_tls</code>, and the UDP port by this process: it holds the socket and passes each datagram to the worker whose number is in the connection id (see <code>route.mbt</code>).</p><p>Session resumption is on over TCP and UDP alike, each worker with keys of its own, so a ticket resumes only on the worker that sealed it. <code>tickets</code> chooses the keys: pass the same ones to share tickets across workers, or <code>@tls.tickets</code> to turn it off.</p><p><code>transport</code> is the QUIC configuration itself — Retry, the idle timeout, the flow-control credit. With <code>workers</code> above 1 it reaches this process only: the workers are started again from the command line, so they take the default, while everything on <code>Config</code> does reach them through the flags that were typed.</p><p><code>Config.early_data</code> decides what a request sent in 0-RTT gets: taken and marked with <code>Early-Data: 1</code>, answered <code>425 Too Early</code> without running the application, or not offered at all (RFC 8470). It is <code>Off</code> by default, so serving HTTP/3 does not offer a replayable request until the server opts in. <code>Config.early_data_size</code> is the allowance one ticket carries. Over TCP there is no early data whatever it says: a byte stream cannot hold a request back until the handshake says whether to take it, so only the QUIC listener offers any.</p>
+<p>Serve HTTP/1.1, HTTP/2 and HTTP/3 together under one certificate, TCP and UDP on the same port.</p>
 </div></details>
 <details class="item" id="mooncat--serve_graceful" data-item="pub async fn serve_graceful(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, handle? : @serve.ShutdownHandle, listening? : @serve.Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_graceful(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, handle? : @serve.ShutdownHandle, listening? : @serve.Listening) -&gt; Unit</span></summary>
 <div class="body">
-<p>Serve a moonasgi application with a uvicorn-style process model: a graceful shutdown path over a single acceptor that spawns a concurrent handler per connection.</p><p>The lifespan protocol runs startup before the listener binds and shutdown on the way out. A single acceptor task spawns one handler task per connection, so requests are served concurrently, each through mooncat&#x27;s HTTP/1.1 codec and, on an upgrade, its WebSocket bridge. <code>serve</code>, <code>serve_config</code> and <code>serve_tls_config</code> run this same loop; this entry point adds the handle.</p><p>Shutdown is triggered by <code>handle.shutdown()</code> / <code>handle.request_stop()</code>, by reaching <code>Config::limit_max_requests</code>, or by a signal the runtime turns into global cancellation (see the boundary note below). All three converge on one sequence, run under <code>protect_from_cancel</code> so a signal can&#x27;t abort it midway: stop accepting (cancel the acceptor), drain in-flight requests (bounded by <code>Config::graceful_timeout</code>), run the ASGI lifespan shutdown, then close the listener.</p><p>The acceptor honours the connection ceilings: <code>max_connections</code> gates accepting, so a full server leaves the next client in the listen queue rather than accepting it and sitting on it, and <code>allow_failure</code> decides whether one bad connection is contained or brings the server down. <code>limit_concurrency</code> is the other kind of ceiling — a request arriving past it is answered <code>503</code> rather than queued.</p><p>## Several workers</p><p>With <code>Config::workers</code> above 1 this process only supervises: see <code>supervise</code>. Each worker comes back through this same function, binds the port under <code>SO_REUSEPORT</code>, and serves as described here.</p><p>## Signal boundary</p><p>The only signal hook <code>moonbitlang/async</code> exposes is <code>@signal.set_global_cancellation_signals</code>, which cancels the whole task tree on SIGINT/SIGTERM. mooncat catches that cancellation and still runs lifespan shutdown and closes the listener under <code>protect_from_cancel</code>; but a signal also cancels the in-flight handler tasks, so drain-before-close is only fully honoured on the programmatic <code>ShutdownHandle</code> path. That matches uvicorn&#x27;s own escalation: a first signal drains, a second forces exit.</p>
+<p>Serve a moonasgi application with graceful shutdown and optional multi-worker supervision (<code>Config::workers &gt; 1</code>).</p>
 </div></details>
 <details class="item" id="mooncat--serve_h2c" data-item="pub async fn serve_h2c(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, host? : String, port? : Int32, listening? : @serve.Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_h2c(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, host? : String, port? : Int32, listening? : @serve.Listening) -&gt; Unit</span></summary>
 <div class="body">
-<p>Serve a moonasgi ASGI application over <b>HTTP/2 cleartext (h2c)</b> only — the prior-knowledge, no-TLS HTTP/2 profile (RFC 9113 §3.3). Convenience wrapper over <code>serve_h2c_config</code> that builds a <code>Config</code> from <code>host</code> / <code>port</code>. Blocks in the accept loop until the running task is cancelled.</p><p><code>serve</code> and <code>serve_tls</code> speak HTTP/2 as well, beside HTTP/1.1 on the same port; this entry point is for a listener that is to speak nothing else.</p>
+<p>Serve a moonasgi ASGI application over <b>HTTP/2 cleartext (h2c)</b> only.</p>
 </div></details>
 <details class="item" id="mooncat--serve_h2c_config" data-item="pub async fn serve_h2c_config(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, listening? : @serve.Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_h2c_config(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, listening? : @serve.Listening) -&gt; Unit</span></summary>
 <div class="body">
-<p>Serve a moonasgi ASGI application over h2c under an explicit <code>Config</code>: the same serving loop as <code>serve_config</code>, with its lifespan, limits, logging and graceful shutdown, on a listener that speaks HTTP/2 alone.</p>
+<p>Serve a moonasgi ASGI application over h2c under an explicit <code>Config</code>.</p>
 </div></details>
 <details class="item" id="mooncat--serve_tls" data-item="pub async fn serve_tls(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, certificate_file~ : String, private_key_file~ : String, password? : String, host? : String, port? : Int32, backlog? : Int32, listening? : @serve.Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_tls(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, certificate_file~ : String, private_key_file~ : String, password? : String, host? : String, port? : Int32, backlog? : Int32, listening? : @serve.Listening) -&gt; Unit</span></summary>
@@ -259,7 +259,7 @@
 </div></details>
 </section>
 <section class="section pkg" id="moonbitstack-mooncat-config">
-<h2 class="bar">mooncat/config<span class="aside">24 items</span></h2>
+<h2 class="bar">mooncat/config<span class="aside">42 items</span></h2>
 <p class="pkg-desc">The configuration record, the access and error log, and the HTTP date every response can carry.</p>
 <h3 class="bar">Values</h3>
 <details class="item" id="config--config" data-item="pub let config : Config">
@@ -270,7 +270,7 @@
 <details class="item" id="config--early_data_size" data-item="pub let early_data_size : Int32">
 <summary><span class="caret"></span><span class="kind">let</span><span class="sig">let early_data_size : Int32</span></summary>
 <div class="body">
-<p>How much a client may send in 0-RTT under one ticket, in bytes: 16 KiB, room for a request head and a small body, small enough that replaying one costs little.</p>
+<p>How much a client may send in 0-RTT under one ticket, in bytes (16 KiB).</p>
 </div></details>
 <details class="item" id="config--http_date" data-item="pub fn http_date(Int64) -&gt; String">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn http_date(Int64) -&gt; String</span></summary>
@@ -282,15 +282,20 @@
 <div class="body">
 <p>The current instant as an HTTP-date, reformatted only when the epoch second has moved on.</p>
 </div></details>
+<details class="item" id="config--is_safe_method" data-item="pub fn is_safe_method(String) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn is_safe_method(String) -&gt; Bool</span></summary>
+<div class="body">
+<p>Whether an HTTP method is safe to run in 0-RTT early data (RFC 8470 §3).</p>
+</div></details>
 <details class="item" id="config--port" data-item="pub let port : Int32">
 <summary><span class="caret"></span><span class="kind">let</span><span class="sig">let port : Int32</span></summary>
 <div class="body">
-<p>The default port for the TCP serving entry points.</p><p>HTTP/1.1, WebSocket upgrades and HTTP/2 share one listener, told apart by ALPN under TLS and by the HTTP/2 preface in the clear. <code>quic_serve</code> takes an explicit UDP address; it may use the same number because UDP and TCP have separate port spaces.</p>
+<p>The default port for the TCP and UDP serving entry points.</p>
 </div></details>
 <details class="item" id="config--reason" data-item="pub fn reason(Int32) -&gt; String">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn reason(Int32) -&gt; String</span></summary>
 <div class="body">
-<p>The reason phrase an access line pairs with a status. Lives here rather than beside the native server because the access line is written on every backend.</p>
+<p>The reason phrase an access line pairs with a status.</p>
 </div></details>
 <details class="item" id="config--ws_max_queue" data-item="pub let ws_max_queue : Int32">
 <summary><span class="caret"></span><span class="kind">let</span><span class="sig">let ws_max_queue : Int32</span></summary>
@@ -303,15 +308,51 @@
 <p>The milliseconds between pings, and the wait for a pong (uvicorn&#x27;s 20 seconds each).</p>
 </div></details>
 <h3 class="bar">Types and methods</h3>
+<details class="item" id="config--AccessRecord-new" data-item="pub fn AccessRecord::new(String, String, String, String, Int32, latency_ms? : Int64, bytes_in? : Int64, bytes_out? : Int64, protocol? : String, cipher_suite? : Int32, early_data? : Bool, request_id? : String) -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn AccessRecord::new(String, String, String, String, Int32, latency_ms? : Int64, bytes_in? : Int64, bytes_out? : Int64, protocol? : String, cipher_suite? : Int32, early_data? : Bool, request_id? : String) -&gt; Self</span></summary>
+<div class="body">
+<p>Construct an <code>AccessRecord</code> with optional telemetry fields defaulted.</p>
+</div></details>
+<details class="item" id="config--CombinedFormatter" data-item="pub struct CombinedFormatter">
+<summary><span class="caret"></span><span class="kind">struct</span><span class="sig">struct CombinedFormatter</span></summary>
+<div class="body">
+<p>Uvicorn-style combined access line formatter.</p>
+<pre class="fields">_unit : Unit</pre>
+</div></details>
+<details class="item" id="config--CombinedFormatter-format" data-item="pub fn CombinedFormatter::format(Self, AccessRecord) -&gt; String">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn CombinedFormatter::format(Self, AccessRecord) -&gt; String</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="config--CombinedFormatter-new" data-item="pub fn CombinedFormatter::new() -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn CombinedFormatter::new() -&gt; Self</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="config--pub-impl-AccessFormatter" data-item="pub impl AccessFormatter for CombinedFormatter">
+<summary><span class="caret"></span><span class="kind">impl</span><span class="sig">impl AccessFormatter for CombinedFormatter</span></summary>
+<div class="body">
+<p class="alias">From the <code>Show</code> implementation.</p>
+</div></details>
 <details class="item" id="config--Config-bind" data-item="pub fn Config::bind(Self) -&gt; String">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Config::bind(Self) -&gt; String</span></summary>
 <div class="body">
 <p>The <code>host:port</code> string used to resolve the listen address.</p>
 </div></details>
-<details class="item" id="config--Config-new" data-item="pub fn Config::new(host? : String, port? : Int32, backlog? : Int32, dual_stack? : Bool, reuse_addr? : Bool, server_headers? : Map[String, String], max_connections? : Int32, allow_failure? : Bool, graceful_timeout? : Int32, root_path? : String, logger? : Logger, timeout_keep_alive? : Int32, timeout_handshake? : Int32, limit_max_requests? : Int32, limit_concurrency? : Int32, max_head_size? : Int32, date_header? : Bool, proxy_headers? : Bool, forwarded_allow_ips? : Array[String], ws? : WsConfig, h2? : H2Config, lifespan? : Lifespan, cleartext? : Bool, workers? : Int32, early_data? : EarlyData, early_data_size? : Int32) -&gt; Self">
-<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Config::new(host? : String, port? : Int32, backlog? : Int32, dual_stack? : Bool, reuse_addr? : Bool, server_headers? : Map[String, String], max_connections? : Int32, allow_failure? : Bool, graceful_timeout? : Int32, root_path? : String, logger? : Logger, timeout_keep_alive? : Int32, timeout_handshake? : Int32, limit_max_requests? : Int32, limit_concurrency? : Int32, max_head_size? : Int32, date_header? : Bool, proxy_headers? : Bool, forwarded_allow_ips? : Array[String], ws? : WsConfig, h2? : H2Config, lifespan? : Lifespan, cleartext? : Bool, workers? : Int32, early_data? : EarlyData, early_data_size? : Int32) -&gt; Self</span></summary>
+<details class="item" id="config--Config-merge" data-item="pub fn Config::merge(Self, Self, wins? : @moonknob.Wins) -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Config::merge(Self, Self, wins? : @moonknob.Wins) -&gt; Self</span></summary>
 <div class="body">
-<p>Build a <code>Config</code>, defaulting to uvicorn&#x27;s own defaults: host <code>127.0.0.1</code>, port <code>12000</code>, backlog <code>2048</code>, a 5-second idle keep-alive timeout, a 16 KiB request-head cap, the <code>Date</code> header on, proxy headers trusted from <code>127.0.0.1</code>, and no request-count or concurrency limit. Transport knobs default to the async server&#x27;s own defaults: <code>reuse_addr</code> on (uvicorn sets <code>SO_REUSEADDR</code>), single-stack binding, no extra response headers, an unbounded connection ceiling, and <code>allow_failure</code> on so a single failing handler never crashes the listener.</p><p><code>graceful_timeout</code> bounds how long <code>serve_graceful</code> waits for in-flight requests to drain before it runs lifespan shutdown anyway (← uvicorn&#x27;s <code>timeout_graceful_shutdown</code>); <code>None</code> waits until the last request finishes, as uvicorn does by default.</p><p><code>early_data</code> defaults to <code>Off</code>: early data can be replayed (RFC 8470 §2), so taking it is an explicit decision, not a side effect of enabling HTTP/3. nginx takes the same side with <code>ssl_early_data</code>, off unless switched on.</p>
+<p>Merge <code>extra</code> onto <code>self</code> using <code>@moonknob.Merge</code> (<code>Preset &lt; ServerConfig &lt; Flat</code>).</p>
+</div></details>
+<details class="item" id="config--Config-new" data-item="pub fn Config::new(host? : String, port? : Int32, backlog? : Int32, dual_stack? : Bool, reuse_addr? : Bool, server_headers? : Map[String, String], max_connections? : Int32, allow_failure? : Bool, graceful_timeout? : Int32, root_path? : String, logger? : Logger, timeout_keep_alive? : Int32, timeout_handshake? : Int32, limit_max_requests? : Int32, limit_concurrency? : Int32, max_head_size? : Int32, date_header? : Bool, proxy_headers? : Bool, proxy_protocol? : ProxyProtocol, forwarded_allow_ips? : Array[String], ws? : WsConfig, h2? : H2Config, h3? : H3Config, lifespan? : Lifespan, cleartext? : Bool, workers? : Int32, early_data? : EarlyData, early_data_size? : Int32) -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Config::new(host? : String, port? : Int32, backlog? : Int32, dual_stack? : Bool, reuse_addr? : Bool, server_headers? : Map[String, String], max_connections? : Int32, allow_failure? : Bool, graceful_timeout? : Int32, root_path? : String, logger? : Logger, timeout_keep_alive? : Int32, timeout_handshake? : Int32, limit_max_requests? : Int32, limit_concurrency? : Int32, max_head_size? : Int32, date_header? : Bool, proxy_headers? : Bool, proxy_protocol? : ProxyProtocol, forwarded_allow_ips? : Array[String], ws? : WsConfig, h2? : H2Config, h3? : H3Config, lifespan? : Lifespan, cleartext? : Bool, workers? : Int32, early_data? : EarlyData, early_data_size? : Int32) -&gt; Self</span></summary>
+<div class="body">
+<p>Build a <code>Config</code> with defaults aligned to port <code>12000</code>.</p>
+</div></details>
+<details class="item" id="config--Config-schema" data-item="pub fn Config::schema() -&gt; @moonknob.KnobSchema">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Config::schema() -&gt; @moonknob.KnobSchema</span></summary>
+<div class="body">
+<p>Return the <code>@moonknob.KnobSchema</code> describing <code>ServerConfig</code> fields.</p>
 </div></details>
 <details class="item" id="config--EarlyData-equal" data-item="pub fn EarlyData::equal(Self, Self) -&gt; Bool">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn EarlyData::equal(Self, Self) -&gt; Bool</span></summary>
@@ -328,10 +369,36 @@
 <div class="body">
 <p class="alias">From the type's <code>derive(Debug)</code>.</p>
 </div></details>
-<details class="item" id="config--H2Config-new" data-item="pub fn H2Config::new(max_streams? : Int32, max_header_list? : Int32, max_frame? : Int32, window? : Int32, connection_window? : Int32) -&gt; Self">
-<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn H2Config::new(max_streams? : Int32, max_header_list? : Int32, max_frame? : Int32, window? : Int32, connection_window? : Int32) -&gt; Self</span></summary>
+<details class="item" id="config--H2Config-new" data-item="pub fn H2Config::new(max_streams? : Int32, max_header_list? : Int32, max_frame? : Int32, window? : Int32, connection_window? : Int32, enable_connect_protocol? : Bool) -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn H2Config::new(max_streams? : Int32, max_header_list? : Int32, max_frame? : Int32, window? : Int32, connection_window? : Int32, enable_connect_protocol? : Bool) -&gt; Self</span></summary>
 <div class="body">
-<p>A <code>H2Config</code> with every field at its default: 100 concurrent streams, a 64 KiB field block, 16 KiB frames, and 1 MiB of flow-control window on a stream and on the connection.</p>
+<p>A <code>H2Config</code> with every field at its default.</p>
+</div></details>
+<details class="item" id="config--H3Config-new" data-item="pub fn H3Config::new(qpack_table_capacity? : UInt64, qpack_blocked_streams? : UInt64, max_field_section_size? : UInt64, max_streams? : UInt64, enable_connect_protocol? : Bool, enable_webtransport? : Bool, enable_datagram? : Bool, high_water? : UInt64, frame_size? : Int32) -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn H3Config::new(qpack_table_capacity? : UInt64, qpack_blocked_streams? : UInt64, max_field_section_size? : UInt64, max_streams? : UInt64, enable_connect_protocol? : Bool, enable_webtransport? : Bool, enable_datagram? : Bool, high_water? : UInt64, frame_size? : Int32) -&gt; Self</span></summary>
+<div class="body">
+<p>Default HTTP/3 configuration preset.</p>
+</div></details>
+<details class="item" id="config--JsonFormatter" data-item="pub struct JsonFormatter">
+<summary><span class="caret"></span><span class="kind">struct</span><span class="sig">struct JsonFormatter</span></summary>
+<div class="body">
+<p>Structured JSON access log formatter backed by <code>@moonjson</code>.</p>
+<pre class="fields">_unit : Unit</pre>
+</div></details>
+<details class="item" id="config--JsonFormatter-format" data-item="pub fn JsonFormatter::format(Self, AccessRecord) -&gt; String">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn JsonFormatter::format(Self, AccessRecord) -&gt; String</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="config--JsonFormatter-new" data-item="pub fn JsonFormatter::new() -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn JsonFormatter::new() -&gt; Self</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="config--pub-impl-AccessFormatter" data-item="pub impl AccessFormatter for JsonFormatter">
+<summary><span class="caret"></span><span class="kind">impl</span><span class="sig">impl AccessFormatter for JsonFormatter</span></summary>
+<div class="body">
+<p class="alias">From the <code>Show</code> implementation.</p>
 </div></details>
 <details class="item" id="config--Lifespan-equal" data-item="pub fn Lifespan::equal(Self, Self) -&gt; Bool">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Lifespan::equal(Self, Self) -&gt; Bool</span></summary>
@@ -353,12 +420,18 @@
 <div class="body">
 <p>How much the server says, and where it goes.</p>
 <pre class="fields">out : @moonlog.Logger
-access : Bool</pre>
+access : Bool
+formatter : &amp;AccessFormatter</pre>
 </div></details>
 <details class="item" id="config--Logger-access_line" data-item="pub fn Logger::access_line(Self, String, String, String, String, Int32) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Logger::access_line(Self, String, String, String, String, Int32) -&gt; Unit</span></summary>
 <div class="body">
-<p>Write the one-line-per-request access log (uvicorn&#x27;s <code>uvicorn.access</code>), in the same shape: peer, request line, status.</p>
+<p>Write the one-line-per-request access log.</p>
+</div></details>
+<details class="item" id="config--Logger-access_record" data-item="pub fn Logger::access_record(Self, AccessRecord) -&gt; Unit">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Logger::access_record(Self, AccessRecord) -&gt; Unit</span></summary>
+<div class="body">
+<p>Write one structured access log record.</p>
 </div></details>
 <details class="item" id="config--Logger-enabled" data-item="pub fn Logger::enabled(Self, @moonlog.Level) -&gt; Bool">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Logger::enabled(Self, @moonlog.Level) -&gt; Bool</span></summary>
@@ -368,17 +441,37 @@ access : Bool</pre>
 <details class="item" id="config--Logger-log" data-item="pub fn Logger::log(Self, @moonlog.Level, String) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Logger::log(Self, @moonlog.Level, String) -&gt; Unit</span></summary>
 <div class="body">
-<p>Write one server-lifecycle line (uvicorn&#x27;s <code>uvicorn.error</code> logger, which carries ordinary startup messages as well as failures).</p>
+<p>Write one server-lifecycle line.</p>
 </div></details>
-<details class="item" id="config--Logger-new" data-item="pub fn Logger::new(level? : @moonlog.Level, access? : Bool, write? : (String) -&gt; Unit) -&gt; Self">
-<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Logger::new(level? : @moonlog.Level, access? : Bool, write? : (String) -&gt; Unit) -&gt; Self</span></summary>
+<details class="item" id="config--Logger-new" data-item="pub fn Logger::new(level? : @moonlog.Level, access? : Bool, write? : (String) -&gt; Unit, formatter? : &amp;AccessFormatter) -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Logger::new(level? : @moonlog.Level, access? : Bool, write? : (String) -&gt; Unit, formatter? : &amp;AccessFormatter) -&gt; Self</span></summary>
 <div class="body">
-<p>A logger printing to stdout at <code>level</code>, with the access log on — uvicorn&#x27;s defaults. <code>access</code> off silences the per-request lines while keeping the server&#x27;s own.</p>
+<p>A logger printing to stdout at <code>level</code>, with the access log on.</p>
 </div></details>
 <details class="item" id="config--Logger-silent" data-item="pub fn Logger::silent() -&gt; Self">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Logger::silent() -&gt; Self</span></summary>
 <div class="body">
-<p>A logger that says nothing, for an embedder that does its own reporting or a test that would rather not have output.</p>
+<p>A logger that says nothing.</p>
+</div></details>
+<details class="item" id="config--Logger-with_formatter" data-item="pub fn Logger::with_formatter(Self, &amp;AccessFormatter) -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn Logger::with_formatter(Self, &amp;AccessFormatter) -&gt; Self</span></summary>
+<div class="body">
+<p>Return a copy of this logger using a custom <code>AccessFormatter</code>.</p>
+</div></details>
+<details class="item" id="config--ProxyProtocol-equal" data-item="pub fn ProxyProtocol::equal(Self, Self) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn ProxyProtocol::equal(Self, Self) -&gt; Bool</span></summary>
+<div class="body">
+<p class="alias">From the type's <code>derive(Eq)</code>.</p>
+</div></details>
+<details class="item" id="config--ProxyProtocol-not_equal" data-item="pub fn ProxyProtocol::not_equal(Self, Self) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn ProxyProtocol::not_equal(Self, Self) -&gt; Bool</span></summary>
+<div class="body">
+<p class="alias">From the type's <code>derive(Eq)</code>.</p>
+</div></details>
+<details class="item" id="config--ProxyProtocol-to_repr" data-item="pub fn ProxyProtocol::to_repr(Self) -&gt; @debug.Repr">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn ProxyProtocol::to_repr(Self) -&gt; @debug.Repr</span></summary>
+<div class="body">
+<p class="alias">From the type's <code>derive(Debug)</code>.</p>
 </div></details>
 <details class="item" id="config--WsConfig-new" data-item="pub fn WsConfig::new(max_size? : Int32, max_queue? : Int32, ping_interval? : Int32?, ping_timeout? : Int32?, deflate? : Bool) -&gt; Self">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WsConfig::new(max_size? : Int32, max_queue? : Int32, ping_interval? : Int32?, ping_timeout? : Int32?, deflate? : Bool) -&gt; Self</span></summary>
@@ -425,38 +518,98 @@ access : Bool</pre>
 </div></details>
 </section>
 <section class="section pkg" id="moonbitstack-mooncat-proxy">
-<h2 class="bar">mooncat/proxy<span class="aside">1 items</span></h2>
+<h2 class="bar">mooncat/proxy<span class="aside">7 items</span></h2>
 <p class="pkg-desc">The client and scheme a trusted proxy reports, and the decision to believe it.</p>
 <h3 class="bar">Values</h3>
+<details class="item" id="proxy--is_trusted_ip" data-item="pub fn is_trusted_ip(String, Array[String]) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn is_trusted_ip(String, Array[String]) -&gt; Bool</span></summary>
+<div class="body">
+<p>Whether <code>host</code> matches any entry in <code>trusted</code> (exact IP, IPv4/IPv6 CIDR via <code>@moonip.Prefix</code>, or wildcard <code>&quot;*&quot;</code>).</p>
+</div></details>
+<details class="item" id="proxy--parse_forwarded" data-item="pub fn parse_forwarded(String) -&gt; (String?, String?)">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn parse_forwarded(String) -&gt; (String?, String?)</span></summary>
+<div class="body">
+<p>Parse the first element of an RFC 7239 <code>Forwarded</code> header, extracting <code>for</code> and <code>proto</code> parameters.</p>
+</div></details>
+<details class="item" id="proxy--parse_proxy" data-item="pub fn parse_proxy(BytesView) -&gt; (ProxyHeader, Int32)?">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn parse_proxy(BytesView) -&gt; (ProxyHeader, Int32)?</span></summary>
+<div class="body">
+<p>Auto-detect and parse either PROXY Protocol v1 or v2.</p>
+</div></details>
+<details class="item" id="proxy--parse_v1" data-item="pub fn parse_v1(BytesView) -&gt; (ProxyHeader, Int32)?">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn parse_v1(BytesView) -&gt; (ProxyHeader, Int32)?</span></summary>
+<div class="body">
+<p>Parse a PROXY Protocol v1 text line (<code>PROXY TCP4 ... \r\n</code>). Returns the parsed header and the byte length consumed.</p>
+</div></details>
+<details class="item" id="proxy--parse_v2" data-item="pub fn parse_v2(BytesView) -&gt; (ProxyHeader, Int32)?">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn parse_v2(BytesView) -&gt; (ProxyHeader, Int32)?</span></summary>
+<div class="body">
+<p>Parse a PROXY Protocol v2 binary header and extract optional ALPN (0x01) and Authority/SNI (0x02) TLV values.</p>
+</div></details>
 <details class="item" id="proxy--proxy_rewrite" data-item="pub fn proxy_rewrite(Map[String, String], (String, Int32)?, String, trusted~ : Array[String], websocket? : Bool) -&gt; ((String, Int32)?, String)">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn proxy_rewrite(Map[String, String], (String, Int32)?, String, trusted~ : Array[String], websocket? : Bool) -&gt; ((String, Int32)?, String)</span></summary>
 <div class="body">
-<p>Rewrite a request&#x27;s <code>client</code> and <code>scheme</code> from a trusted proxy&#x27;s forwarding headers (← uvicorn&#x27;s <code>ProxyHeadersMiddleware</code>).</p><p>Nothing is rewritten unless the peer itself is trusted: these headers are attacker-controlled, and believing them from an arbitrary client lets that client name any address it likes for a rate limiter, an allowlist or an audit log. Behind a proxy the peer is the proxy, which is why <code>forwarded_allow_ips</code> defaults to <code>127.0.0.1</code> and not to <code>*</code>.</p><p><code>X-Forwarded-For</code> yields the chain&#x27;s leftmost entry with port <code>0</code>, since a forwarded chain carries no port. <code>X-Forwarded-Proto</code> replaces the scheme, mapped to <code>wss</code>/<code>ws</code> for a WebSocket scope, whose scheme names differ from the <code>https</code>/<code>http</code> the header spells.</p>
+<p>Rewrite a request&#x27;s <code>client</code> and <code>scheme</code> from a trusted proxy&#x27;s forwarding headers (<code>Forwarded</code> RFC 7239 or <code>X-Forwarded-For</code> / <code>X-Forwarded-Proto</code>). When <code>trusted</code> contains a CIDR prefix, <code>X-Forwarded-For</code> is stripped right-to-left.</p>
+</div></details>
+<details class="item" id="proxy--strip_forwarded_for" data-item="pub fn strip_forwarded_for(String, Array[String]) -&gt; String?">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn strip_forwarded_for(String, Array[String]) -&gt; String?</span></summary>
+<div class="body">
+<p>Strip trusted hops from right to left across an <code>X-Forwarded-For</code> chain using <code>@moonip</code> exact/CIDR matching. Returns the rightmost untrusted hop (or the leftmost hop if every hop is trusted).</p>
 </div></details>
 </section>
 <section class="section pkg" id="moonbitstack-mooncat-serve">
-<h2 class="bar">mooncat/serve<span class="aside">51 items</span></h2>
+<h2 class="bar">mooncat/serve<span class="aside">83 items</span></h2>
 <p class="pkg-desc">The accept loop, HTTP/1.1, HTTP/2, WebSocket, TLS, workers and the graceful shutdown.</p>
 <h3 class="bar">Values</h3>
+<details class="item" id="serve--admission_error_class" data-item="pub fn admission_error_class() -&gt; @moonward.ErrorClass">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn admission_error_class() -&gt; @moonward.ErrorClass</span></summary>
+<div class="body">
+<p>Classify an admission rejection into <code>@moonward.ErrorClass::Exceeded</code>.</p>
+</div></details>
 <details class="item" id="serve--alpn" data-item="pub let alpn : Array[String]">
 <summary><span class="caret"></span><span class="kind">let</span><span class="sig">let alpn : Array[String]</span></summary>
 <div class="body">
 <p>The application protocols a TLS listener offers, in preference order: HTTP/2 first, as hypercorn and nginx do, falling back to HTTP/1.1.</p>
+</div></details>
+<details class="item" id="serve--decode_h2c_settings" data-item="pub fn decode_h2c_settings(Map[String, String]) -&gt; Bytes?">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn decode_h2c_settings(Map[String, String]) -&gt; Bytes?</span></summary>
+<div class="body">
+<p>Decode the base64url <code>HTTP2-Settings</code> header value carried in an <code>Upgrade: h2c</code> request into raw SETTINGS payload bytes.</p>
 </div></details>
 <details class="item" id="serve--early_data" data-item="pub fn early_data(@spec.Scope) -&gt; Bool">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn early_data(@spec.Scope) -&gt; Bool</span></summary>
 <div class="body">
 <p>Whether this scope&#x27;s request may be a replay: it arrived in 0-RTT, before the handshake that would have proved the client owns its address (RFC 8470). A request forwarded by a proxy that took it in 0-RTT says so with <code>Early-Data: 1</code>, so both are read.</p>
 </div></details>
+<details class="item" id="serve--early_data_allows" data-item="pub fn early_data_allows(@config.EarlyData, String, ticket? : Bytes, register? : &amp;StrikeRegister) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn early_data_allows(@config.EarlyData, String, ticket? : Bytes, register? : &amp;StrikeRegister) -&gt; Bool</span></summary>
+<div class="body">
+<p>Decide whether an incoming 0-RTT early-data request is allowed under <code>policy</code>. Returns <code>false</code> when the server must reply <code>425 Too Early</code>.</p>
+</div></details>
+<details class="item" id="serve--h2c_upgrade_response" data-item="pub let h2c_upgrade_response : String">
+<summary><span class="caret"></span><span class="kind">let</span><span class="sig">let h2c_upgrade_response : String</span></summary>
+<div class="body">
+<p>The <code>101 Switching Protocols</code> response head for <code>Upgrade: h2c</code>.</p>
+</div></details>
+<details class="item" id="serve--is_h2_websocket" data-item="pub fn is_h2_websocket(Array[@header.Header]) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn is_h2_websocket(Array[@header.Header]) -&gt; Bool</span></summary>
+<div class="body">
+<p>Whether an HTTP/2 request head is an RFC 8441 Extended CONNECT for WebSocket.</p>
+</div></details>
+<details class="item" id="serve--is_h2c_upgrade" data-item="pub fn is_h2c_upgrade(Map[String, String]) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn is_h2c_upgrade(Map[String, String]) -&gt; Bool</span></summary>
+<div class="body">
+<p>Whether an HTTP/1.1 request requests an <code>Upgrade: h2c</code> switch (RFC 9113 §3.2).</p>
+</div></details>
 <details class="item" id="serve--read_frame" data-item="pub async fn read_frame(&amp;@io.Reader, client? : Bool, limit? : Int32) -&gt; @ws.Frame">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn read_frame(&amp;@io.Reader, client? : Bool, limit? : Int32) -&gt; @ws.Frame</span></summary>
 <div class="body">
-<p>One frame off a stream (RFC 6455 §5.2).</p><p>The header is read in the order the format is laid out — two bytes, then the extended length, then the mask — and <code>@ws.check</code> runs on the header before the payload is read, so an enormous announced length is refused rather than allocated.</p><p><code>client</code> is the server&#x27;s position by default: a client&#x27;s frames must be masked (§5.1), so reading a server&#x27;s frames takes <code>client=false</code>. Raises <code>@ws.Refused</code> carrying the status the connection is then failed with, and passes the stream&#x27;s end through.</p>
+<p>Read one WebSocket frame off <code>reader</code>, delegating frame parsing and unmasking to <code>@moonhttp/ws</code>.</p>
 </div></details>
 <details class="item" id="serve--read_message" data-item="pub async fn read_message(&amp;@io.Reader, &amp;@io.Writer, limit? : Int32) -&gt; @ws.Message">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn read_message(&amp;@io.Reader, &amp;@io.Writer, limit? : Int32) -&gt; @ws.Message</span></summary>
 <div class="body">
-<p>One complete message off a stream, with the control frames between its fragments handled: a ping is answered on <code>writer</code>, a pong is dropped, and a close is echoed before the message comes back as that close.</p><p>This is the server&#x27;s receive path, so every frame must arrive masked. The reply frames go out unmasked because a server must not mask (§5.1).</p>
+<p>Read one complete WebSocket message off <code>reader</code>, handling interleaved pings and close echoes on <code>writer</code>.</p>
 </div></details>
 <details class="item" id="serve--reload_watch" data-item="pub async fn reload_watch(String, async () -&gt; Unit) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn reload_watch(String, async () -&gt; Unit) -&gt; Unit</span></summary>
@@ -471,27 +624,27 @@ access : Bool</pre>
 <details class="item" id="serve--serve" data-item="pub async fn serve(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, host? : String, port? : Int32, backlog? : Int32, listening? : Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, host? : String, port? : Int32, backlog? : Int32, listening? : Listening) -&gt; Unit</span></summary>
 <div class="body">
-<p>Serve a moonasgi ASGI application over native HTTP/1.1 + WebSocket (← uvicorn). Convenience wrapper over <code>serve_config</code> that builds a <code>Config</code> from <code>host</code> / <code>port</code> / <code>backlog</code>. Blocks in a keep-alive accept loop until the running task is cancelled.</p>
+<p>Serve a moonasgi ASGI application over native HTTP/1.1 + HTTP/2 + WebSocket.</p>
 </div></details>
 <details class="item" id="serve--serve_config" data-item="pub async fn serve_config(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, listening? : Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_config(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, listening? : Listening) -&gt; Unit</span></summary>
 <div class="body">
-<p>Serve a moonasgi ASGI application under an explicit <code>Config</code>.</p><p>Runs the full lifespan protocol around the accept loop: the app is invoked once under a <code>Lifespan</code> scope and <code>startup()</code> is driven <b>before</b> the listener is bound, and <code>shutdown()</code> is driven on the way out — even when the serving task is cancelled, via <code>protect_from_cancel</code>. Each accepted request is bridged by <code>dispatch</code>, which diverts WebSocket upgrades to the echo path.</p>
+<p>Serve a moonasgi ASGI application under an explicit <code>Config</code>.</p>
 </div></details>
 <details class="item" id="serve--serve_graceful" data-item="pub async fn serve_graceful(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, handle? : ShutdownHandle, listening? : Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_graceful(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, handle? : ShutdownHandle, listening? : Listening) -&gt; Unit</span></summary>
 <div class="body">
-<p>Serve a moonasgi application with a uvicorn-style process model: a graceful shutdown path over a single acceptor that spawns a concurrent handler per connection.</p><p>The lifespan protocol runs startup before the listener binds and shutdown on the way out. A single acceptor task spawns one handler task per connection, so requests are served concurrently, each through mooncat&#x27;s HTTP/1.1 codec and, on an upgrade, its WebSocket bridge. <code>serve</code>, <code>serve_config</code> and <code>serve_tls_config</code> run this same loop; this entry point adds the handle.</p><p>Shutdown is triggered by <code>handle.shutdown()</code> / <code>handle.request_stop()</code>, by reaching <code>Config::limit_max_requests</code>, or by a signal the runtime turns into global cancellation (see the boundary note below). All three converge on one sequence, run under <code>protect_from_cancel</code> so a signal can&#x27;t abort it midway: stop accepting (cancel the acceptor), drain in-flight requests (bounded by <code>Config::graceful_timeout</code>), run the ASGI lifespan shutdown, then close the listener.</p><p>The acceptor honours the connection ceilings: <code>max_connections</code> gates accepting, so a full server leaves the next client in the listen queue rather than accepting it and sitting on it, and <code>allow_failure</code> decides whether one bad connection is contained or brings the server down. <code>limit_concurrency</code> is the other kind of ceiling — a request arriving past it is answered <code>503</code> rather than queued.</p><p>## Several workers</p><p>With <code>Config::workers</code> above 1 this process only supervises: see <code>supervise</code>. Each worker comes back through this same function, binds the port under <code>SO_REUSEPORT</code>, and serves as described here.</p><p>## Signal boundary</p><p>The only signal hook <code>moonbitlang/async</code> exposes is <code>@signal.set_global_cancellation_signals</code>, which cancels the whole task tree on SIGINT/SIGTERM. mooncat catches that cancellation and still runs lifespan shutdown and closes the listener under <code>protect_from_cancel</code>; but a signal also cancels the in-flight handler tasks, so drain-before-close is only fully honoured on the programmatic <code>ShutdownHandle</code> path. That matches uvicorn&#x27;s own escalation: a first signal drains, a second forces exit.</p>
+<p>Serve a moonasgi application with graceful shutdown and optional multi-worker supervision (<code>Config::workers &gt; 1</code>).</p>
 </div></details>
 <details class="item" id="serve--serve_h2c" data-item="pub async fn serve_h2c(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, host? : String, port? : Int32, listening? : Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_h2c(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, host? : String, port? : Int32, listening? : Listening) -&gt; Unit</span></summary>
 <div class="body">
-<p>Serve a moonasgi ASGI application over <b>HTTP/2 cleartext (h2c)</b> only — the prior-knowledge, no-TLS HTTP/2 profile (RFC 9113 §3.3). Convenience wrapper over <code>serve_h2c_config</code> that builds a <code>Config</code> from <code>host</code> / <code>port</code>. Blocks in the accept loop until the running task is cancelled.</p><p><code>serve</code> and <code>serve_tls</code> speak HTTP/2 as well, beside HTTP/1.1 on the same port; this entry point is for a listener that is to speak nothing else.</p>
+<p>Serve a moonasgi ASGI application over <b>HTTP/2 cleartext (h2c)</b> only.</p>
 </div></details>
 <details class="item" id="serve--serve_h2c_config" data-item="pub async fn serve_h2c_config(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, listening? : Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_h2c_config(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, listening? : Listening) -&gt; Unit</span></summary>
 <div class="body">
-<p>Serve a moonasgi ASGI application over h2c under an explicit <code>Config</code>: the same serving loop as <code>serve_config</code>, with its lifespan, limits, logging and graceful shutdown, on a listener that speaks HTTP/2 alone.</p>
+<p>Serve a moonasgi ASGI application over h2c under an explicit <code>Config</code>.</p>
 </div></details>
 <details class="item" id="serve--serve_tls" data-item="pub async fn serve_tls(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, certificate_file~ : String, private_key_file~ : String, password? : String, host? : String, port? : Int32, backlog? : Int32, listening? : Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_tls(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, certificate_file~ : String, private_key_file~ : String, password? : String, host? : String, port? : Int32, backlog? : Int32, listening? : Listening) -&gt; Unit</span></summary>
@@ -513,6 +666,11 @@ access : Bool</pre>
 <div class="body">
 <p>Serve over HTTPS with a TLS configuration built by the caller: the suites, the groups, the ALPN list and the certificates are all <code>server</code>&#x27;s. <code>serve_tls_config</code> is this with the configuration read from PEM files.</p>
 </div></details>
+<details class="item" id="serve--service_unavailable_h1" data-item="pub fn service_unavailable_h1(Int32) -&gt; String">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn service_unavailable_h1(Int32) -&gt; String</span></summary>
+<div class="body">
+<p>Format an HTTP/1.1 <code>503 Service Unavailable</code> response with <code>Retry-After</code>.</p>
+</div></details>
 <details class="item" id="serve--supervise" data-item="pub async fn supervise(@config.Config, env? : Map[String, String]) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn supervise(@config.Config, env? : Map[String, String]) -&gt; Unit</span></summary>
 <div class="body">
@@ -524,6 +682,113 @@ access : Bool</pre>
 <p>This process&#x27;s worker number when a supervisor started it, <code>None</code> in a process the user started.</p>
 </div></details>
 <h3 class="bar">Types and methods</h3>
+<details class="item" id="serve--AdaptiveAdmission" data-item="pub struct AdaptiveAdmission">
+<summary><span class="caret"></span><span class="kind">struct</span><span class="sig">struct AdaptiveAdmission</span></summary>
+<div class="body">
+<p>Adaptive concurrency admission backed by <code>@moonward.Limiter</code> (Vegas/AIMD).</p>
+<pre class="fields">limiter : @moonward.Limiter
+leases : @deque.Deque[@moonward.Lease]
+retry_secs : Int32</pre>
+</div></details>
+<details class="item" id="serve--AdaptiveAdmission-flying" data-item="pub fn AdaptiveAdmission::flying(Self) -&gt; Int32">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn AdaptiveAdmission::flying(Self) -&gt; Int32</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--AdaptiveAdmission-limit" data-item="pub fn AdaptiveAdmission::limit(Self) -&gt; Int32">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn AdaptiveAdmission::limit(Self) -&gt; Int32</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--AdaptiveAdmission-new" data-item="pub fn AdaptiveAdmission::new(rule? : @moonward.Rule, retry_secs? : Int32) -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn AdaptiveAdmission::new(rule? : @moonward.Rule, retry_secs? : Int32) -&gt; Self</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--AdaptiveAdmission-release" data-item="pub fn AdaptiveAdmission::release(Self, Int64) -&gt; Unit">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn AdaptiveAdmission::release(Self, Int64) -&gt; Unit</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--AdaptiveAdmission-retry_after" data-item="pub fn AdaptiveAdmission::retry_after(Self) -&gt; Int32">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn AdaptiveAdmission::retry_after(Self) -&gt; Int32</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--AdaptiveAdmission-try_admit" data-item="pub fn AdaptiveAdmission::try_admit(Self, Int64) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn AdaptiveAdmission::try_admit(Self, Int64) -&gt; Bool</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--pub-impl-AdmissionPolicy" data-item="pub impl AdmissionPolicy for AdaptiveAdmission">
+<summary><span class="caret"></span><span class="kind">impl</span><span class="sig">impl AdmissionPolicy for AdaptiveAdmission</span></summary>
+<div class="body">
+<p class="alias">From the <code>Show</code> implementation.</p>
+</div></details>
+<details class="item" id="serve--CertBox" data-item="pub struct CertBox">
+<summary><span class="caret"></span><span class="kind">struct</span><span class="sig">struct CertBox</span></summary>
+<div class="body">
+<p>Atomic certificate holder enabling lock-free TLS config replacement during hot reload.</p>
+<pre class="fields">mut current : @tls.Server
+mut generation : Int64</pre>
+</div></details>
+<details class="item" id="serve--CertBox-generation" data-item="pub fn CertBox::generation(Self) -&gt; Int64">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn CertBox::generation(Self) -&gt; Int64</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--CertBox-get" data-item="pub fn CertBox::get(Self) -&gt; @tls.Server">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn CertBox::get(Self) -&gt; @tls.Server</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--CertBox-new" data-item="pub fn CertBox::new(@tls.Server) -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn CertBox::new(@tls.Server) -&gt; Self</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--CertBox-reload" data-item="pub async fn CertBox::reload(Self, TlsCert, alpn? : Array[String], suites? : Array[@record.Suite], suites12? : Array[@record.Suite12], tickets? : @tls.Tickets, early? : Int32) -&gt; Int64">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn CertBox::reload(Self, TlsCert, alpn? : Array[String], suites? : Array[@record.Suite], suites12? : Array[@record.Suite12], tickets? : @tls.Tickets, early? : Int32) -&gt; Int64</span></summary>
+<div class="body">
+<p>Reload <code>cert</code> from disk and atomically swap it into this <code>CertBox</code>.</p>
+</div></details>
+<details class="item" id="serve--CertBox-swap" data-item="pub fn CertBox::swap(Self, @tls.Server) -&gt; Int64">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn CertBox::swap(Self, @tls.Server) -&gt; Int64</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--GateAdmission" data-item="pub struct GateAdmission">
+<summary><span class="caret"></span><span class="kind">struct</span><span class="sig">struct GateAdmission</span></summary>
+<div class="body">
+<p>Fixed concurrency bulkhead backed by <code>@moonward.Gate</code>.</p>
+<pre class="fields">gate : @moonward.Gate
+retry_secs : Int32</pre>
+</div></details>
+<details class="item" id="serve--GateAdmission-new" data-item="pub fn GateAdmission::new(Int32, retry_secs? : Int32) -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn GateAdmission::new(Int32, retry_secs? : Int32) -&gt; Self</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--GateAdmission-release" data-item="pub fn GateAdmission::release(Self, Int64) -&gt; Unit">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn GateAdmission::release(Self, Int64) -&gt; Unit</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--GateAdmission-retry_after" data-item="pub fn GateAdmission::retry_after(Self) -&gt; Int32">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn GateAdmission::retry_after(Self) -&gt; Int32</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--GateAdmission-try_admit" data-item="pub fn GateAdmission::try_admit(Self, Int64) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn GateAdmission::try_admit(Self, Int64) -&gt; Bool</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--pub-impl-AdmissionPolicy" data-item="pub impl AdmissionPolicy for GateAdmission">
+<summary><span class="caret"></span><span class="kind">impl</span><span class="sig">impl AdmissionPolicy for GateAdmission</span></summary>
+<div class="body">
+<p class="alias">From the <code>Show</code> implementation.</p>
+</div></details>
 <details class="item" id="serve--Listening" data-item="type Listening">
 <summary><span class="caret"></span><span class="kind">type</span><span class="sig">type Listening</span></summary>
 <div class="body">
@@ -544,10 +809,33 @@ access : Bool</pre>
 <div class="body">
 <p>A handle with no listener behind it yet.</p>
 </div></details>
+<details class="item" id="serve--MemoryStrike" data-item="pub struct MemoryStrike">
+<summary><span class="caret"></span><span class="kind">struct</span><span class="sig">struct MemoryStrike</span></summary>
+<div class="body">
+<p>Bounded in-memory strike register for single-process deployments.</p>
+<pre class="fields">seen : Map[Bytes, Bool]
+order : @deque.Deque[Bytes]
+capacity : Int32</pre>
+</div></details>
+<details class="item" id="serve--MemoryStrike-check_and_record" data-item="pub fn MemoryStrike::check_and_record(Self, Bytes) -&gt; Bool">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn MemoryStrike::check_and_record(Self, Bytes) -&gt; Bool</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--MemoryStrike-new" data-item="pub fn MemoryStrike::new(capacity? : Int32) -&gt; Self">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn MemoryStrike::new(capacity? : Int32) -&gt; Self</span></summary>
+<div class="body">
+<p class="nobody">No documentation comment in the source.</p>
+</div></details>
+<details class="item" id="serve--pub-impl-StrikeRegister" data-item="pub impl StrikeRegister for MemoryStrike">
+<summary><span class="caret"></span><span class="kind">impl</span><span class="sig">impl StrikeRegister for MemoryStrike</span></summary>
+<div class="body">
+<p class="alias">From the <code>Show</code> implementation.</p>
+</div></details>
 <details class="item" id="serve--ShutdownHandle" data-item="pub struct ShutdownHandle">
 <summary><span class="caret"></span><span class="kind">struct</span><span class="sig">struct ShutdownHandle</span></summary>
 <div class="body">
-<p>A handle for driving a graceful shutdown of <code>serve_graceful</code> from outside the serving task (← uvicorn&#x27;s <code>Server.should_exit</code> / <code>handle_exit</code>). Hand one to <code>serve_graceful</code>, then call <code>shutdown()</code> from any other task to stop the server: it stops accepting, waits for in-flight requests to drain, runs the ASGI lifespan shutdown, and closes the listener, in that order.</p><p>Two async queues carry the handshake. <code>request</code> receives the shutdown trigger (a signal delivered through the runtime&#x27;s global cancellation reaches the server the same way — see <code>serve_graceful</code>). <code>done</code> is posted once the server has finished the whole shutdown sequence, so <code>shutdown()</code> can block until the port is actually free.</p>
+<p>A handle for driving a graceful shutdown of <code>serve_graceful</code> from outside the serving task (← uvicorn&#x27;s <code>Server.should_exit</code> / <code>handle_exit</code>).</p>
 <pre class="fields">request : @aqueue.Queue[Unit]
 done : @aqueue.Queue[Unit]</pre>
 </div></details>
@@ -564,7 +852,7 @@ done : @aqueue.Queue[Unit]</pre>
 <details class="item" id="serve--ShutdownHandle-shutdown" data-item="pub async fn ShutdownHandle::shutdown(Self) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn ShutdownHandle::shutdown(Self) -&gt; Unit</span></summary>
 <div class="body">
-<p>Request a graceful shutdown and block until the server has drained in-flight requests, run lifespan shutdown, and closed the listener. Returns once the listen port is free again.</p>
+<p>Request a graceful shutdown and block until the server has drained in-flight requests, run lifespan shutdown, and closed the listener.</p>
 </div></details>
 <details class="item" id="serve--Site" data-item="type Site">
 <summary><span class="caret"></span><span class="kind">type</span><span class="sig">type Site</span></summary>
@@ -691,6 +979,11 @@ mut gen : Int64</pre>
 <div class="body">
 <p>Reclaim slots owned by dead worker PIDs according to <code>is_alive</code>.</p>
 </div></details>
+<details class="item" id="serve--WorkerControlPlane-rotate_ticket_key" data-item="pub fn WorkerControlPlane::rotate_ticket_key(Self, BytesView, owner_pid? : Int32) -&gt; (@shm.ShmSample, Int64) raise @moonsync.SyncError">
+<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::rotate_ticket_key(Self, BytesView, owner_pid? : Int32) -&gt; (@shm.ShmSample, Int64) raise @moonsync.SyncError</span></summary>
+<div class="body">
+<p>Broadcast a rotated TLS session ticket key over <code>ShmArena</code> and bump the reload generation.</p>
+</div></details>
 <details class="item" id="serve--WorkerControlPlane-subscribe_reload" data-item="pub fn WorkerControlPlane::subscribe_reload(Self) -&gt; @chan.WatchRx[Int64]">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn WorkerControlPlane::subscribe_reload(Self) -&gt; @chan.WatchRx[Int64]</span></summary>
 <div class="body">
@@ -714,7 +1007,7 @@ mut gen : Int64</pre>
 <details class="item" id="cli--command" data-item="pub fn command(version? : String) -&gt; @argparse.Command">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn command(version? : String) -&gt; @argparse.Command</span></summary>
 <div class="body">
-<p>The command line, as <code>argparse</code> describes it.</p><p>Options carry no defaults on purpose: an absent flag must be distinguishable from one that happens to match the default, because everything not given is left as <code>parse</code> found it in <code>base</code>.</p><p>The default of <code>version</code> is the version in <code>moon.mod</code>: nothing in a running binary knows which version it was compiled from, so the number is a copy, and <code>scripts/checks/check_version.py</code> fails when the copy drifts.</p>
+<p>The command line, as <code>argparse</code> describes it.</p>
 </div></details>
 <details class="item" id="cli--completions" data-item="pub fn completions(@mooncli.Shell) -&gt; String">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn completions(@mooncli.Shell) -&gt; String</span></summary>
@@ -724,7 +1017,7 @@ mut gen : Int64</pre>
 <details class="item" id="cli--parse" data-item="pub fn parse(ArrayView[String], base? : @config.Config) -&gt; Plan raise">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn parse(ArrayView[String], base? : @config.Config) -&gt; Plan raise</span></summary>
 <div class="body">
-<p>Read a command line into a <code>Plan</code>, starting from <code>base</code> and overriding only what was given.</p><p><code>--help</code> and <code>--version</code> are <code>argparse</code>&#x27;s: it prints and exits the process, as uvicorn and clap do, so they never come back here.</p><p>One wart worth stating: <code>Logger</code> is opaque, so <code>--log-level</code> and <code>--access-log</code> cannot adjust the one in <code>base</code> — either flag replaces it with a fresh logger at the level asked for, which drops a custom <code>write</code>. Neither flag leaves <code>base</code>&#x27;s logger alone.</p>
+<p>Read a command line into a <code>Plan</code>, starting from <code>base</code> and overriding only what was given.</p>
 </div></details>
 <details class="item" id="cli--parse_spec" data-item="pub fn parse_spec(ArrayView[String], env? : Map[String, String], config? : Map[String, String], base? : @config.Config) -&gt; CliOutcome raise">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn parse_spec(ArrayView[String], env? : Map[String, String], config? : Map[String, String], base? : @config.Config) -&gt; CliOutcome raise</span></summary>
@@ -792,7 +1085,7 @@ mut gen : Int64</pre>
 <details class="item" id="quic--serve_config" data-item="pub async fn serve_config(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, @serve.TlsCert, suites? : Array[@record.Suite], suites12? : Array[@record.Suite12], tickets? : @tls.Tickets, transport? : @conn.Config, listening? : @serve.Listening) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_config(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @config.Config, @serve.TlsCert, suites? : Array[@record.Suite], suites12? : Array[@record.Suite12], tickets? : @tls.Tickets, transport? : @conn.Config, listening? : @serve.Listening) -&gt; Unit</span></summary>
 <div class="body">
-<p>Serve HTTP/1.1, HTTP/2 and HTTP/3 together under one certificate, TCP and UDP on the same port: the TCP side tells clients about HTTP/3 with <code>alt-svc</code> (RFC 7838).</p><p>With <code>workers</code> above 1 the TCP port is shared by the kernel, as for <code>serve_tls</code>, and the UDP port by this process: it holds the socket and passes each datagram to the worker whose number is in the connection id (see <code>route.mbt</code>).</p><p>Session resumption is on over TCP and UDP alike, each worker with keys of its own, so a ticket resumes only on the worker that sealed it. <code>tickets</code> chooses the keys: pass the same ones to share tickets across workers, or <code>@tls.tickets</code> to turn it off.</p><p><code>transport</code> is the QUIC configuration itself — Retry, the idle timeout, the flow-control credit. With <code>workers</code> above 1 it reaches this process only: the workers are started again from the command line, so they take the default, while everything on <code>Config</code> does reach them through the flags that were typed.</p><p><code>Config.early_data</code> decides what a request sent in 0-RTT gets: taken and marked with <code>Early-Data: 1</code>, answered <code>425 Too Early</code> without running the application, or not offered at all (RFC 8470). It is <code>Off</code> by default, so serving HTTP/3 does not offer a replayable request until the server opts in. <code>Config.early_data_size</code> is the allowance one ticket carries. Over TCP there is no early data whatever it says: a byte stream cannot hold a request back until the handshake says whether to take it, so only the QUIC listener offers any.</p>
+<p>Serve HTTP/1.1, HTTP/2 and HTTP/3 together under one certificate, TCP and UDP on the same port.</p>
 </div></details>
 <details class="item" id="quic--serve_endpoint" data-item="pub async fn serve_endpoint(Endpoint, @conn.Endpoint[@socket.Addr], tick_ms? : Int32) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_endpoint(Endpoint, @conn.Endpoint[@socket.Addr], tick_ms? : Int32) -&gt; Unit</span></summary>
@@ -802,7 +1095,7 @@ mut gen : Int64</pre>
 <details class="item" id="quic--serve_site" data-item="pub async fn serve_site(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @serve.Site, @tls.Server, transport? : @conn.Config, tick_ms? : Int32) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn serve_site(async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit, @serve.Site, @tls.Server, transport? : @conn.Config, tick_ms? : Int32) -&gt; Unit</span></summary>
 <div class="body">
-<p>Serve HTTP/3 beside the server&#x27;s TCP listener, on UDP at the same address, until cancelled. <code>tls</code> offers <code>h3</code>.</p>
+<p>Serve HTTP/3 beside the server&#x27;s TCP listener, on UDP at the same address.</p>
 </div></details>
 <details class="item" id="quic--wall" data-item="pub fn wall() -&gt; Int64">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn wall() -&gt; Int64</span></summary>
@@ -846,7 +1139,7 @@ mut gen : Int64</pre>
 <p>Send <code>data</code> as a single datagram to <code>to</code>.</p>
 </div></details>
 </section>
-<p class="api-count">137 public items across 7 packages.</p>
+<p class="api-count">193 public items across 7 packages.</p>
 <div class="pager"><a href="./playground.html">← Playground</a><a href="./index.html">Home →</a></div>
 </article></main>
 
