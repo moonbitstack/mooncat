@@ -10,8 +10,6 @@ pub using @serve {
   type ShutdownHandle,
   type TlsCert,
   early_data,
-  read_frame,
-  read_message,
   reload_watch,
   serve,
   serve_config,

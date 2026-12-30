@@ -152,7 +152,7 @@ window.SEARCH = [
   "lang": "en",
   "page": "API reference",
   "url": "api.html#moonbitstack-mooncat",
-  "heading": "mooncat 29 items",
+  "heading": "mooncat 27 items",
   "text": "The entry points, re-exported: what a program that serves one application needs, and nothing it does not. Values fn fn early_data(@spec.Scope) -> Bool Whether this scope's request may be a replay: it arrived in 0-RTT, before the handshake that would have prove"
  },
  {
@@ -180,7 +180,7 @@ window.SEARCH = [
   "lang": "en",
   "page": "API reference",
   "url": "api.html#moonbitstack-mooncat-serve",
-  "heading": "mooncat/serve 83 items",
+  "heading": "mooncat/serve 81 items",
   "text": "The accept loop, HTTP/1.1, HTTP/2, WebSocket, TLS, workers and the graceful shutdown. Values fn fn admission_error_class() -> @moonward.ErrorClass Classify an admission rejection into @moonward.ErrorClass::Exceeded . let let alpn : Array[String] The applicatio"
  },
  {
@@ -355,7 +355,7 @@ window.SEARCH = [
   "lang": "zh",
   "page": "API 参考",
   "url": "zh/api.html#moonbitstack-mooncat",
-  "heading": "mooncat 29 项",
+  "heading": "mooncat 27 项",
   "text": "入口函数的重导出：服务一个应用需要的东西，不多一样。 值 fn fn early_data(@spec.Scope) -> Bool Whether this scope's request may be a replay: it arrived in 0-RTT, before the handshake that would have proved the client owns its address (RFC 8470). A request forwarded by a proxy that took i"
  },
  {
@@ -383,7 +383,7 @@ window.SEARCH = [
   "lang": "zh",
   "page": "API 参考",
   "url": "zh/api.html#moonbitstack-mooncat-serve",
-  "heading": "mooncat/serve 83 项",
+  "heading": "mooncat/serve 81 项",
   "text": "接受循环、HTTP/1.1、HTTP/2、WebSocket、TLS、多 worker 与优雅停机。 值 fn fn admission_error_class() -> @moonward.ErrorClass Classify an admission rejection into @moonward.ErrorClass::Exceeded . let let alpn : Array[String] The application protocols a TLS listener offers, in pr"
  },
  {

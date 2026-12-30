@@ -202,6 +202,54 @@ async fn Wire::message(
 }
 
 ///|
+/// A buffered reader that feeds `@moonhttp/ws`'s `decode` / `decode_extension`
+/// directly from an `&@io.Reader` with zero local frame-header parsing.
+priv struct FrameReader {
+  reader : &@io.Reader
+  buf : Buffer
+  mut at : Int32
+}
+
+///|
+fn FrameReader::new(reader : &@io.Reader) -> FrameReader {
+  { reader, buf: Buffer(), at: 0, }
+}
+
+///|
+async fn FrameReader::next(
+  self : FrameReader,
+  client~ : Bool = true,
+  limit~ : Int32 = @ws.limit,
+  extended~ : Bool = false,
+) -> (@ws.Frame, Bool) {
+  for ;; {
+    let view = self.buf.to_bytes()[self.at:]
+    if view.length() > 0 {
+      let decoded = if extended {
+        @ws.decode_extension(view, client~, limit~)
+      } else {
+        match @ws.decode(view, client~, limit~) {
+          Some((frame, used)) => Some((frame, used, false))
+          None => None
+        }
+      }
+      if decoded is Some((frame, used, rsv1)) {
+        self.at += used
+        if self.at >= self.buf.length() {
+          self.buf.reset()
+          self.at = 0
+        }
+        return (frame, rsv1)
+      }
+    }
+    match self.reader.read_some() {
+      Some(chunk) => self.buf.write_bytesview(chunk)
+      None => raise @io.ReaderClosed
+    }
+  }
+}
+
+///|
 /// Read the connection until it ends, handing messages to the application. A full `inbox` stops the
 /// reading, which is what holds a fast client back. A peer that breaks RFC 6455 fails the connection
 /// with the code the violation names (§7.1.7), and a peer that went away reaches the application as
@@ -214,6 +262,7 @@ async fn pump(
   terms : @pmd.Extension?,
 ) -> Unit {
   let limit = config.max_size
+  let frames = FrameReader::new(reader)
   let feed : (@ws.Frame, Bool) -> @ws.Step raise @ws.Refused = match terms {
     Some(agreed) => {
       let reader = @pmd.Reader::new(extension=agreed, role=Server, limit~)
@@ -226,8 +275,7 @@ async fn pump(
   }
   let code = try {
     for ;; {
-      let (frame, compressed) = next_frame(
-        reader,
+      let (frame, compressed) = frames.next(
         client=true,
         limit~,
         extended=terms is Some(_),
@@ -246,6 +294,7 @@ async fn pump(
         if message is Close(..) {
           return
         }
+        @async.pause()
       }
     }
   } catch {

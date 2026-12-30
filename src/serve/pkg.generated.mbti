@@ -3,14 +3,12 @@ package "moonbitstack/mooncat/serve"
 
 import {
   "moonbitlang/async/aqueue",
-  "moonbitlang/async/io",
   "moonbitlang/async/socket",
   "moonbitlang/core/deque",
   "moonbitstack/moonasgi/spec",
   "moonbitstack/mooncat/config",
   "moonbitstack/mooncred/x509",
   "moonbitstack/moonhttp/header",
-  "moonbitstack/moonhttp/ws",
   "moonbitstack/moonsync",
   "moonbitstack/moonsync/chan",
   "moonbitstack/moonsync/lock",
@@ -36,10 +34,6 @@ pub let h2c_upgrade_response : String
 pub fn is_h2_websocket(Array[@header.Header]) -> Bool
 
 pub fn is_h2c_upgrade(Map[String, String]) -> Bool
-
-pub async fn read_frame(&@io.Reader, client? : Bool, limit? : Int32) -> @ws.Frame
-
-pub async fn read_message(&@io.Reader, &@io.Writer, limit? : Int32) -> @ws.Message
 
 pub async fn reload_watch(String, async () -> Unit) -> Unit
 

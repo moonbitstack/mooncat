@@ -74,11 +74,11 @@
   <div class="grp">
     <h2>Packages</h2>
     <ul>
-      <li><a href="#moonbitstack-mooncat">mooncat (29)</a></li>
+      <li><a href="#moonbitstack-mooncat">mooncat (27)</a></li>
       <li><a href="#moonbitstack-mooncat-config">mooncat/config (42)</a></li>
       <li><a href="#moonbitstack-mooncat-lifespan">mooncat/lifespan (6)</a></li>
       <li><a href="#moonbitstack-mooncat-proxy">mooncat/proxy (7)</a></li>
-      <li><a href="#moonbitstack-mooncat-serve">mooncat/serve (83)</a></li>
+      <li><a href="#moonbitstack-mooncat-serve">mooncat/serve (81)</a></li>
       <li><a href="#moonbitstack-mooncat-cli">mooncat/cli (13)</a></li>
       <li><a href="#moonbitstack-mooncat-quic">mooncat/quic (13)</a></li>
     </ul>
@@ -108,7 +108,7 @@
 <h1>API reference</h1>
 <p class="lede">Every public item of every package, in the order the compiler lists them. Generated from the package interfaces by <code>scripts/docs/gen_api.py</code>; the prose is the <code>///</code> comment beside each declaration.</p>
 <section class="section pkg" id="moonbitstack-mooncat">
-<h2 class="bar">mooncat<span class="aside">29 items</span></h2>
+<h2 class="bar">mooncat<span class="aside">27 items</span></h2>
 <p class="pkg-desc">The entry points, re-exported: what a program that serves one application needs, and nothing it does not.</p>
 <h3 class="bar">Values</h3>
 <details class="item" id="mooncat--early_data" data-item="pub fn early_data(@spec.Scope) -&gt; Bool">
@@ -140,16 +140,6 @@
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn proxy_rewrite(Map[String, String], (String, Int32)?, String, trusted~ : Array[String], websocket? : Bool) -&gt; ((String, Int32)?, String)</span></summary>
 <div class="body">
 <p>Rewrite a request&#x27;s <code>client</code> and <code>scheme</code> from a trusted proxy&#x27;s forwarding headers (<code>Forwarded</code> RFC 7239 or <code>X-Forwarded-For</code> / <code>X-Forwarded-Proto</code>). When <code>trusted</code> contains a CIDR prefix, <code>X-Forwarded-For</code> is stripped right-to-left.</p>
-</div></details>
-<details class="item" id="mooncat--read_frame" data-item="pub async fn read_frame(&amp;@io.Reader, client? : Bool, limit? : Int32) -&gt; @ws.Frame">
-<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn read_frame(&amp;@io.Reader, client? : Bool, limit? : Int32) -&gt; @ws.Frame</span></summary>
-<div class="body">
-<p>Read one WebSocket frame off <code>reader</code>, delegating frame parsing and unmasking to <code>@moonhttp/ws</code>.</p>
-</div></details>
-<details class="item" id="mooncat--read_message" data-item="pub async fn read_message(&amp;@io.Reader, &amp;@io.Writer, limit? : Int32) -&gt; @ws.Message">
-<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn read_message(&amp;@io.Reader, &amp;@io.Writer, limit? : Int32) -&gt; @ws.Message</span></summary>
-<div class="body">
-<p>Read one complete WebSocket message off <code>reader</code>, handling interleaved pings and close echoes on <code>writer</code>.</p>
 </div></details>
 <details class="item" id="mooncat--reload_watch" data-item="pub async fn reload_watch(String, async () -&gt; Unit) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn reload_watch(String, async () -&gt; Unit) -&gt; Unit</span></summary>
@@ -558,7 +548,7 @@ formatter : &amp;AccessFormatter</pre>
 </div></details>
 </section>
 <section class="section pkg" id="moonbitstack-mooncat-serve">
-<h2 class="bar">mooncat/serve<span class="aside">83 items</span></h2>
+<h2 class="bar">mooncat/serve<span class="aside">81 items</span></h2>
 <p class="pkg-desc">The accept loop, HTTP/1.1, HTTP/2, WebSocket, TLS, workers and the graceful shutdown.</p>
 <h3 class="bar">Values</h3>
 <details class="item" id="serve--admission_error_class" data-item="pub fn admission_error_class() -&gt; @moonward.ErrorClass">
@@ -600,16 +590,6 @@ formatter : &amp;AccessFormatter</pre>
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">fn is_h2c_upgrade(Map[String, String]) -&gt; Bool</span></summary>
 <div class="body">
 <p>Whether an HTTP/1.1 request requests an <code>Upgrade: h2c</code> switch (RFC 9113 §3.2).</p>
-</div></details>
-<details class="item" id="serve--read_frame" data-item="pub async fn read_frame(&amp;@io.Reader, client? : Bool, limit? : Int32) -&gt; @ws.Frame">
-<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn read_frame(&amp;@io.Reader, client? : Bool, limit? : Int32) -&gt; @ws.Frame</span></summary>
-<div class="body">
-<p>Read one WebSocket frame off <code>reader</code>, delegating frame parsing and unmasking to <code>@moonhttp/ws</code>.</p>
-</div></details>
-<details class="item" id="serve--read_message" data-item="pub async fn read_message(&amp;@io.Reader, &amp;@io.Writer, limit? : Int32) -&gt; @ws.Message">
-<summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn read_message(&amp;@io.Reader, &amp;@io.Writer, limit? : Int32) -&gt; @ws.Message</span></summary>
-<div class="body">
-<p>Read one complete WebSocket message off <code>reader</code>, handling interleaved pings and close echoes on <code>writer</code>.</p>
 </div></details>
 <details class="item" id="serve--reload_watch" data-item="pub async fn reload_watch(String, async () -&gt; Unit) -&gt; Unit">
 <summary><span class="caret"></span><span class="kind">fn</span><span class="sig">async fn reload_watch(String, async () -&gt; Unit) -&gt; Unit</span></summary>
@@ -1139,7 +1119,7 @@ mut gen : Int64</pre>
 <p>Send <code>data</code> as a single datagram to <code>to</code>.</p>
 </div></details>
 </section>
-<p class="api-count">193 public items across 7 packages.</p>
+<p class="api-count">189 public items across 7 packages.</p>
 <div class="pager"><a href="./playground.html">← Playground</a><a href="./index.html">Home →</a></div>
 </article></main>
 

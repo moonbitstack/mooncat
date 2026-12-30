@@ -2,12 +2,10 @@
 package "moonbitstack/mooncat"
 
 import {
-  "moonbitlang/async/io",
   "moonbitstack/moonasgi/spec",
   "moonbitstack/mooncat/config",
   "moonbitstack/mooncat/lifespan",
   "moonbitstack/mooncat/serve",
-  "moonbitstack/moonhttp/ws",
   "moonbitstack/moontls/tls",
 }
 
@@ -23,10 +21,6 @@ pub fn http_date_now() -> String
 pub let port : Int32
 
 pub fn proxy_rewrite(Map[String, String], (String, Int32)?, String, trusted~ : Array[String], websocket? : Bool) -> ((String, Int32)?, String)
-
-pub async fn read_frame(&@io.Reader, client? : Bool, limit? : Int32) -> @ws.Frame
-
-pub async fn read_message(&@io.Reader, &@io.Writer, limit? : Int32) -> @ws.Message
 
 pub async fn reload_watch(String, async () -> Unit) -> Unit
 

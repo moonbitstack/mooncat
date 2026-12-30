@@ -5,6 +5,40 @@
 // Every inbound frame here is masked, because every frame a client sends must be (§5.1).
 
 ///|
+/// Test helper: read one frame via `FrameReader` (delegating to `@moonhttp/ws`).
+async fn read_frame(
+  reader : &@io.Reader,
+  client~ : Bool = true,
+  limit~ : Int32 = @ws.limit,
+) -> @ws.Frame {
+  FrameReader::new(reader).next(client~, limit~).0
+}
+
+///|
+/// Test helper: read one complete message off `reader`, handling interleaved pings
+/// and close echoes on `writer`.
+async fn read_message(
+  reader : &@io.Reader,
+  writer : &@io.Writer,
+  limit~ : Int32 = @ws.limit,
+) -> @ws.Message {
+  let frames = FrameReader::new(reader)
+  let assembling = @ws.Reader::new(limit~)
+  for ;; {
+    let (frame, _) = frames.next(limit~)
+    let step = assembling.feed(frame)
+    match step.reply {
+      Some(reply) => writer.write(reply.encode())
+      None => ()
+    }
+    match step.message {
+      Some(message) => return message
+      None => ()
+    }
+  }
+}
+
+///|
 /// The masking key the client-side frames below are built with. Any four bytes will do; these are
 /// the ones RFC 6455 §5.7 uses.
 let test_mask : Bytes = b"\x37\xfa\x21\x3d"
