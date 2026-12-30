@@ -273,8 +273,9 @@ async test "read_frame reads consecutive frames off a stream, each length form" 
       }
       w.close()
     })
+    let frames = FrameReader::new(r)
     for n in sizes {
-      let got = read_frame(r)
+      let (got, _) = frames.next()
       assert_eq(got.payload.length(), n)
       assert_eq(got.payload[n - 1], n.to_byte())
     }
