@@ -1,6 +1,6 @@
 name = "moonbitstack/mooncat"
 
-version = "0.26.1"
+version = "0.26.2"
 
 readme = "README.md"
 

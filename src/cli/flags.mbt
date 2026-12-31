@@ -2,7 +2,7 @@
 
 ///|
 /// The command line, as `argparse` describes it.
-pub fn command(version~ : String = "0.26.1") -> @argparse.Command {
+pub fn command(version~ : String = "0.26.2") -> @argparse.Command {
   let flags = [
     @argparse.FlagArg::FlagArg(
       "date_header",
