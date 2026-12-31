@@ -76,6 +76,8 @@ async fn with_http3(app : @moonasgi.AsgiApp) -> Unit {
 }
 ```
 
+For a single PKCS#12 archive (`.p12` / `.pfx`, automatically reordered leaf-first on load), use `TlsCert::pkcs12("server.p12", password="secret")` — or `--ssl-pkcs12 server.p12 --ssl-keyfile-password secret` on the command line.
+
 ## Know when a request may be a replay
 
 An HTTP/3 client can send a request with its handshake. Such a request may reach the application

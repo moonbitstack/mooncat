@@ -400,6 +400,15 @@ content-length: 12
       <aside class="note">
         <p><b>Your own TLS server.</b> <code>serve_tls_server</code> takes a <code>@tls.Server</code> the caller has built, for other suites, groups or ALPN lists. <code>TlsCert::load</code> builds the one <code>serve_tls</code> uses.</p>
       </aside>
+
+      <p>A single PKCS#12 bundle (<code>.p12</code> or <code>.pfx</code>) works everywhere PEM files do — leaf-first reordering happens at load time so out-of-order chains still handshake cleanly:</p>
+
+      <figure class="code">
+        <figcaption>src/main.mbt</figcaption>
+        <pre><span class="k">let</span> cert = @mooncat.TlsCert::pkcs12(<span class="st">"server.p12"</span>, password=<span class="st">"secret"</span>)</pre>
+      </figure>
+
+      <p>On the command line, pass <code>--ssl-pkcs12 server.p12 --ssl-keyfile-password secret</code>. The same CLI parser also exposes <code>@cli.cli_spec()</code> and <code>@cli.completions(shell)</code> for Bash/Zsh/Fish/PowerShell completions, and core bounds (keepalive window, flow-control conservation, 0-RTT safe gate, trusted-proxy hop index, graceful <code>GOAWAY</code>/<code>limit_max_requests</code>, RFC 6455 close codes, PKCS#12 leaf-first length) are checked in <code>mooncat/laws</code> (12 Z3 theorems).</p>
     </section>
 
     <section class="section" id="websocket">

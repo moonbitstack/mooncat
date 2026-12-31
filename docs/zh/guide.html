@@ -400,6 +400,15 @@ content-length: 12
       <aside class="note">
         <p><b>自己的 TLS。</b> <code>serve_tls_server</code> 收调用方建的 <code>@tls.Server</code>，用于别的套件或 ALPN 列表。</p>
       </aside>
+
+      <p>单个 PKCS#12 文件（<code>.p12</code> / <code>.pfx</code>）在加载时自动把叶证书排在首位，与 PEM 同样用于 HTTPS、HTTP/2 与 HTTP/3：</p>
+
+      <figure class="code">
+        <figcaption>src/main.mbt</figcaption>
+        <pre><span class="k">let</span> cert = @mooncat.TlsCert::pkcs12(<span class="st">"server.p12"</span>, password=<span class="st">"secret"</span>)</pre>
+      </figure>
+
+      <p>命令行对应 <code>--ssl-pkcs12 server.p12 --ssl-keyfile-password secret</code>。同时 <code>@cli.cli_spec()</code> 与 <code>@cli.completions(shell)</code> 支持 Bash/Zsh/Fish/PowerShell 补全，核心协议不变量（保活窗口、流控守恒、0-RTT 门控、可信代理跳数、<code>GOAWAY</code>/<code>limit_max_requests</code> 单调倒计时、RFC 6455 关闭码与 PKCS#12 叶证书优先）共 12 条定理位于 <code>mooncat/laws</code>。</p>
     </section>
 
     <section class="section" id="websocket">

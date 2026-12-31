@@ -247,3 +247,14 @@ async test "a PKCS#12 file gives the PEM pair's leaf and key, and a server takes
   ignore(pfx.load())
   assert_true(refused(TlsCert::pkcs12("src/certs/server.p12", password="sun")))
 }
+
+///|
+async test "order_chain_leaf_first moves the matching leaf ahead of out-of-order certs" {
+  let (chain, key) = TlsCert::pkcs12("src/certs/server.p12", password="moon").read()
+  let leaf = chain[0]
+  let non_leaf : Bytes = b"intermediate-placeholder"
+  let reordered = order_chain_leaf_first([non_leaf, leaf], key)
+  assert_eq(reordered.length(), 2)
+  assert_eq(reordered[0], leaf)
+  assert_eq(reordered[1], non_leaf)
+}

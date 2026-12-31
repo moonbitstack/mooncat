@@ -32,6 +32,23 @@ pub fn TlsCert::pkcs12(file : String, password~ : String = "") -> TlsCert {
 }
 
 ///|
+fn order_chain_leaf_first(
+  certs : Array[Bytes],
+  key : @x509.PrivateKey,
+) -> Array[Bytes] {
+  let public = key.public()
+  let leaf = certs.search_by(cert => {
+    @x509.parse(cert[:]).spki.holds(public) catch {
+      _ => false
+    }
+  })
+  match leaf {
+    Some(at) => [certs[at]] + certs.filter(cert => cert != certs[at])
+    None => certs
+  }
+}
+
+///|
 /// The chain, leaf first, and the key the files hold. A PKCS#12 file does not promise an order,
 /// so the certificate that holds the key's public half is moved to the front.
 pub async fn TlsCert::read(self : TlsCert) -> (Array[Bytes], @x509.PrivateKey) {
@@ -54,19 +71,7 @@ pub async fn TlsCert::read(self : TlsCert) -> (Array[Bytes], @x509.PrivateKey) {
         )
       }
       let key = @x509.PrivateKey::read(der[:])
-      let public = key.public()
-      let leaf = contents.certs.search_by(cert => {
-        @x509.parse(cert[:]).spki.holds(public) catch {
-          _ => false
-        }
-      })
-      let chain = match leaf {
-        Some(at) =>
-          [contents.certs[at]] +
-          contents.certs.filter(cert => cert != contents.certs[at])
-        None => contents.certs
-      }
-      (chain, key)
+      (order_chain_leaf_first(contents.certs, key), key)
     }
   }
 }

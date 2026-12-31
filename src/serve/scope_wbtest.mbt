@@ -62,3 +62,59 @@ test "a proxy's Early-Data reaches the application too" {
 test "425 Too Early has a reason phrase" {
   assert_eq(@config.reason(425), "Too Early")
 }
+
+///|
+test "early data policy: Refuse vs Accept vs SafeOnly and replay register" {
+  let strike = MemoryStrike::new(capacity=2)
+  assert_false(early_data_allows(@config.EarlyData::Off, "GET"))
+  assert_false(early_data_allows(@config.EarlyData::Refuse, "GET"))
+  assert_true(
+    early_data_allows(
+      @config.EarlyData::Accept,
+      "POST",
+      ticket=b"tok-1",
+      register=strike,
+    ),
+  )
+  // Replay of the same 0-RTT ticket must be refused.
+  assert_false(
+    early_data_allows(
+      @config.EarlyData::Accept,
+      "GET",
+      ticket=b"tok-1",
+      register=strike,
+    ),
+  )
+  // SafeOnly admits fresh safe verbs and rejects unsafe verbs.
+  assert_true(
+    early_data_allows(
+      @config.EarlyData::SafeOnly,
+      "GET",
+      ticket=b"tok-2",
+      register=strike,
+    ),
+  )
+  assert_false(
+    early_data_allows(
+      @config.EarlyData::SafeOnly,
+      "POST",
+      ticket=b"tok-3",
+      register=strike,
+    ),
+  )
+}
+
+///|
+test "admission: GateAdmission enforces limit and emits 503 with Retry-After" {
+  let gate = GateAdmission::new(2, retry_secs=5)
+  assert_true(gate.try_admit(1L))
+  assert_true(gate.try_admit(2L))
+  assert_false(gate.try_admit(3L))
+  gate.release(4L)
+  assert_true(gate.try_admit(5L))
+  assert_eq(gate.retry_after(), 5)
+  let reply = service_unavailable_h1(gate.retry_after())
+  assert_true(reply.contains("503 Service Unavailable"))
+  assert_true(reply.contains("retry-after: 5"))
+  assert_eq(admission_error_class(), @moonward.ErrorClass::Exceeded)
+}

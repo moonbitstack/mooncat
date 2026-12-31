@@ -12,9 +12,17 @@ pub fn law_early_data_safe_gate(Int32, Bool) -> Bool
 
 pub fn law_flow_window_conservation(Int32, Int32, Int32) -> Int32
 
+pub fn law_forwarded_hop_bound(Int32, Int32) -> Int32
+
 pub fn law_goaway_stream_monotonic(Int32, Int32) -> Int32
 
+pub fn law_max_requests_monotonic(Int32, Int32) -> Int32
+
+pub fn law_pkcs12_leaf_first(Int32, Int32) -> Int32
+
 pub fn law_quic_cid_worker_routing(Int32, Int32) -> Int32
+
+pub fn law_ws_close_code_valid(Int32) -> Bool
 
 pub fn remaining_content_bytes(Int32, Int32) -> Int32
 

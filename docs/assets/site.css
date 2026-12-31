@@ -190,6 +190,7 @@ body {
 }
 
 img { border: 0; max-width: 100%; height: auto; }
+img, svg, canvas, a { -webkit-user-drag: none; }
 a { color: var(--link); text-decoration: none; }
 a:hover { color: var(--link-hover); text-decoration: underline; }
 code, pre, kbd, .mono { font-family: "IBM Plex Mono", Consolas, ui-monospace, monospace; }

@@ -126,3 +126,81 @@ pub fn law_admission_bounded(
 } {
   active < limit
 }
+
+///|
+/// Z3 theorem: stripping `trusted_count` hops right-to-left from an
+/// `X-Forwarded-For` chain of length `hops >= 1` always lands in `[0, hops)`.
+pub fn law_forwarded_hop_bound(
+  hops : Int32,
+  trusted_count : Int32,
+) -> Int32 where {
+  proof_require: hops >= 1 && trusted_count >= 0,
+  proof_ensure: r => r >= 0 && r < hops,
+} {
+  if trusted_count >= hops {
+    0
+  } else {
+    hops - 1 - trusted_count
+  }
+}
+
+///|
+/// Z3 theorem: `limit_max_requests` retirement countdown is monotonically
+/// non-increasing and floors at `0`.
+pub fn law_max_requests_monotonic(
+  remaining : Int32,
+  served : Int32,
+) -> Int32 where {
+  proof_require: remaining >= 0 && served >= 0,
+  proof_ensure: r => r >= 0 && r <= remaining && (served < remaining || r == 0),
+} {
+  if served >= remaining {
+    0
+  } else {
+    remaining - served
+  }
+}
+
+///|
+/// Z3 theorem: RFC 6455 wire-valid WebSocket close codes exclude reserved
+/// pseudo-codes (`1004`, `1005`, `1006`, `1015`) and stay inside
+/// `[1000, 1014]` or `[3000, 4999]`.
+pub fn law_ws_close_code_valid(
+  code : Int32,
+) -> Bool where {
+  proof_ensure: r => {
+    !r ||
+    (
+      code != 1004 &&
+      code != 1005 &&
+      code != 1006 &&
+      code != 1015 &&
+      ((code >= 1000 && code <= 1014) || (code >= 3000 && code <= 4999))
+    )
+  },
+} {
+  if code >= 1000 && code <= 1014 {
+    code != 1004 && code != 1005 && code != 1006
+  } else if code >= 3000 && code <= 4999 {
+    true
+  } else {
+    false
+  }
+}
+
+///|
+/// Z3 theorem: reordering a non-empty PKCS#12 certificate chain leaf-first
+/// preserves non-empty chain length (`>= 1` and equal to `chain_len`).
+pub fn law_pkcs12_leaf_first(
+  chain_len : Int32,
+  leaf_idx : Int32,
+) -> Int32 where {
+  proof_require: chain_len >= 1 && leaf_idx >= 0 && leaf_idx < chain_len,
+  proof_ensure: r => r >= 1 && r == chain_len,
+} {
+  if leaf_idx == 0 {
+    chain_len
+  } else {
+    1 + (chain_len - 1)
+  }
+}

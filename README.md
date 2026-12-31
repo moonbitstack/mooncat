@@ -6,7 +6,7 @@
 
 **An ASGI 3.0 server for MoonBit.**
 
-[Home](https://moonbitstack.github.io/mooncat/) · [Guide](https://moonbitstack.github.io/mooncat/guide.html) · [API reference](https://moonbitstack.github.io/mooncat/api.html) · [mooncakes](https://mooncakes.io/docs/moonbitstack/mooncat)
+[Home](https://moonbitstack.github.io/mooncat/) · [Playground](https://moonbitstack.github.io/mooncat/playground.html) · [Guide](https://moonbitstack.github.io/mooncat/guide.html) · [API reference](https://moonbitstack.github.io/mooncat/api.html) · [mooncakes](https://mooncakes.io/docs/moonbitstack/mooncat)
 
 </div>
 
@@ -348,6 +348,26 @@ passes. Autobahn's `NON-STRICT` is a case that passed by a route the suite
 would have preferred otherwise, and `INFORMATIONAL` is a case that asserts
 nothing; neither is a failure, and the run fails the build on `FAILED` alone.
 
+## Formal verification
+
+`src/laws/laws.mbt` encodes `12` protocol and safety invariants as `moon prove`
+(Why3/Z3) contracts (`proof_require` / `proof_ensure`):
+
+| Theorem | Invariant |
+|:--|:--|
+| `clamp_keepalive_secs` | keep-alive timeout stays within `[1, 3600]` seconds |
+| `remaining_content_bytes` | remaining response bytes stay within `[0, total]` |
+| `server_error_is_valid_status` | `5xx` server errors are valid HTTP status codes in `[100, 599]` |
+| `law_flow_window_conservation` | HTTP/2 and QUIC flow-control credit return stays in `[0, max_window]` |
+| `law_early_data_safe_gate` | `Refuse` and `SafeOnly` reject non-safe 0-RTT requests (RFC 8470) |
+| `law_quic_cid_worker_routing` | QUIC CID first-byte worker routing stays in `[0, workers)` |
+| `law_goaway_stream_monotonic` | two-phase `GOAWAY` last-stream-id is monotonically non-increasing |
+| `law_admission_bounded` | concurrency admission accepts only when `active < limit` |
+| `law_forwarded_hop_bound` | right-to-left `X-Forwarded-For` stripping stays in `[0, hops)` |
+| `law_max_requests_monotonic` | `limit_max_requests` retirement countdown is non-increasing and floors at `0` |
+| `law_ws_close_code_valid` | RFC 6455 close codes exclude reserved `1004`/`1005`/`1006`/`1015` |
+| `law_pkcs12_leaf_first` | leaf-first PKCS#12 chain reordering preserves non-empty length |
+
 ## Packages
 
 | Package | What is in it | What it costs to link |
@@ -362,25 +382,34 @@ nothing; neither is a failure, and the run fails the build on `FAILED` alone.
 
 ## Examples
 
-Each directory under `src/examples/` is a program that runs:
+All 19 directories under `src/examples/` are runnable programs:
 
 ```
 moon run src/examples/01-hello --target native
 moon run src/examples/09-tour --target native
 ```
 
-`01-hello` serves one route on port 12000. `09-tour` starts real servers, drives
-them with real clients and prints what came back, then stops.
-`11-event-log` wraps an application in a middleware that prints every ASGI message
-it sees, one JSON line each; the playground is recorded from it.
-`12-quic-echo` and `13-quic-client` are bare QUIC over a real socket, with no HTTP in between: tickets, 0-RTT, a key update.
-`15-early-data` serves HTTP over 0-RTT and says whether each request was one:
-`MOONCAT_EARLY=accept`, `refuse` or `off`. `16-interop-server` is what
-`scripts/interop/check_matrix.py` drives: `GET /<n>` is `n` bytes.
-`14-http2-server` is what `scripts/http2/check_h2spec.sh` runs h2spec against: all 146 cases pass in the clear and over TLS, and all 147 with its strict checks on.
-`17-event-stream` sends its head and its first event two seconds apart; `scripts/checks/check_event_stream.py` checks that a raw socket, httpx and curl (HTTP/1.1 and h2c) hold the head within a second.
-`18-reload` watches a directory with `reload_watch` and drives a graceful stop on change via `ShutdownHandle` (paired with `mctl serve --reload` for rebuilding and restarting the binary).
-`07-http3` serves HTTP/1.1, HTTP/2 and HTTP/3 on one port, and is what `scripts/http3/check_h3spec.sh` runs h3spec against: all 34 cases of its "HTTP/3 servers" section pass.
+| Example | What it shows |
+|:--|:--|
+| `01-hello` | minimal `200` text response served by `serve` on port `12000` |
+| `02-lifespan` | ASGI lifespan `startup`/`shutdown` cycle in-process |
+| `03-config` | `Config`, bind string, defaults, and `TlsCert` presets |
+| `04-cli` | `@cli.run(app)` server driven from command-line flags |
+| `05-websocket-echo` | WebSocket echo server over `Upgrade: websocket` |
+| `06-http2-h2c` | HTTP/2 cleartext connection framing |
+| `07-http3` | HTTP/1.1, HTTP/2, and HTTP/3 on one port (`h3spec` 34/34 target) |
+| `08-workers` | multi-worker process serving on one port (Linux) |
+| `09-tour` | end-to-end tour starting real servers and clients |
+| `10-banner` | opt-in startup banner (not part of the public docs) |
+| `11-event-log` | ASGI message-logging middleware feeding the playground |
+| `12-quic-echo` | bare QUIC server over UDP: tickets, 0-RTT, key update |
+| `13-quic-client` | bare QUIC client counterpart to `12-quic-echo` |
+| `14-http2-server` | HTTP/2 server for `h2spec` (146/146, 147/147 strict) |
+| `15-early-data` | HTTP over 0-RTT with `MOONCAT_EARLY=accept\|refuse\|off` |
+| `16-interop-server` | HTTP/3 interop target for `scripts/interop/check_matrix.py` |
+| `17-event-stream` | SSE streaming response checked by `check_event_stream.py` |
+| `18-reload` | directory watching via `reload_watch` and `ShutdownHandle` |
+| `19-cli-spec` | typed `@mooncli.Spec` layering and shell completion generation |
 
 ## Targets
 

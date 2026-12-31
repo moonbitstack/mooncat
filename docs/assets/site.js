@@ -12,38 +12,71 @@ try { if (performance.getEntriesByType?.("navigation")?.[0]?.type === "reload") 
   /* ---- theme -------------------------------------------------------- */
 
   var KEY = "mooncat-theme";
+  var MODES = ["system", "light", "dark", "scheduled"];
+  var MODE_LABEL = {
+    zh: { system: "跟随系统", light: "浅色", dark: "深色", scheduled: "定时切换" },
+    en: { system: "system", light: "light", dark: "dark", scheduled: "scheduled" }
+  };
 
   function system() {
     return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
 
-  function paint() {
-    var t = root.getAttribute("data-theme") || system();
-    var btn = document.getElementById("theme");
-    if (btn) {
-      var other = LANG === "zh"
-        ? "切换到" + (t === "dark" ? "浅色" : "深色") + "主题"
-        : "Switch to " + (t === "dark" ? "light" : "dark") + " theme";
-      btn.setAttribute("aria-label", other);
-      btn.setAttribute("title", other);
+  function scheduled() {
+    var hour = new Date().getHours();
+    return hour < 6 || hour >= 18 ? "dark" : "light";
+  }
+
+  function readMode() {
+    try {
+      var saved = sessionStorage.getItem(KEY);
+      if (MODES.indexOf(saved) >= 0) return saved;
+    } catch (e) {
+      /* storage is optional; the system preference stands in */
+    }
+    return "system";
+  }
+
+  function applyMode(mode) {
+    root.setAttribute("data-theme-mode", mode);
+    if (mode === "light" || mode === "dark") {
+      root.setAttribute("data-theme", mode);
+    } else if (mode === "scheduled") {
+      root.setAttribute("data-theme", scheduled());
+    } else {
+      root.removeAttribute("data-theme");
     }
   }
 
-  try {
-    var saved = sessionStorage.getItem(KEY);
-    if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
-  } catch (e) {
-    /* storage is optional; the system preference stands in */
+  var mode = readMode();
+
+  function paint() {
+    var next = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+    var labels = LANG === "zh" ? MODE_LABEL.zh : MODE_LABEL.en;
+    var btn = document.getElementById("theme");
+    if (btn) {
+      var msg = LANG === "zh"
+        ? "主题：" + labels[mode] + "（点击切换为" + labels[next] + "）"
+        : "Theme: " + labels[mode] + " (switch to " + labels[next] + ")";
+      btn.setAttribute("aria-label", msg);
+      btn.setAttribute("title", msg);
+    }
   }
+
+  applyMode(mode);
   paint();
 
   var themeBtn = document.getElementById("theme");
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
-      var next = (root.getAttribute("data-theme") || system()) === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
+      mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+      applyMode(mode);
       try {
-        sessionStorage.setItem(KEY, next);
+        if (mode === "system") {
+          sessionStorage.removeItem(KEY);
+        } else {
+          sessionStorage.setItem(KEY, mode);
+        }
       } catch (e) {
         /* ignore */
       }
@@ -51,6 +84,23 @@ try { if (performance.getEntriesByType?.("navigation")?.[0]?.type === "reload") 
       window.dispatchEvent(new CustomEvent("mooncat:theme"));
     });
   }
+
+  if (matchMedia("(prefers-color-scheme: dark)").addEventListener) {
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+      if (mode === "system") {
+        paint();
+        window.dispatchEvent(new CustomEvent("mooncat:theme"));
+      }
+    });
+  }
+
+  /* ---- drag guard ---------------------------------------------------- */
+
+  document.addEventListener("dragstart", function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest("img, svg, canvas, a")) {
+      ev.preventDefault();
+    }
+  });
 
   /* ---- copy buttons -------------------------------------------------- */
 

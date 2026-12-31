@@ -147,3 +147,24 @@ test "proxy: RFC 7239 Forwarded header parsing" {
   assert_eq(client, Some("192.0.2.60"))
   assert_eq(proto, Some("https"))
 }
+
+///|
+test "proxy: spoofing via Forwarded and X-Forwarded-* from untrusted peer is rejected" {
+  let peer = Some(("198.51.100.77", 44321))
+  let spoofed = Map([
+    ("forwarded", "for=127.0.0.1;proto=https"),
+    ("x-forwarded-for", "127.0.0.1, 10.0.0.1"),
+    ("x-forwarded-proto", "https"),
+  ])
+  let (client, scheme) = proxy_rewrite(spoofed, peer, "http", trusted=[
+    "10.0.0.0/8",
+  ])
+  assert_eq(client, peer)
+  assert_eq(scheme, "http")
+}
+
+///|
+test "proxy: CIDR chain where every hop is trusted falls back to leftmost" {
+  let raw = "10.0.0.3, 10.0.0.2, 10.0.0.1"
+  assert_eq(strip_forwarded_for(raw, ["10.0.0.0/8"]), Some("10.0.0.3"))
+}
