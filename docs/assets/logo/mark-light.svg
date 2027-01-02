@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>mooncat</title>
+  <defs>
+    <linearGradient id="moon" x2="32%" y2="100%"><stop offset="0%" stop-color="#6746fb"/><stop offset="50%" stop-color="#955cff"/><stop offset="100%" stop-color="#dfb6ff"/></linearGradient>
+    <linearGradient id="beam" x2="100%" y2="0%"><stop offset="0%" stop-color="#ac85ff"/><stop offset="100%" stop-color="#9164ff"/></linearGradient>
+    <linearGradient id="ear" x2="55%" y2="100%"><stop offset="0%" stop-color="#6c45ff"/><stop offset="100%" stop-color="#b172ff"/></linearGradient>
+    <linearGradient id="server" x2="100%" y2="100%"><stop offset="0%" stop-color="#20216f"/><stop offset="50%" stop-color="#1d1e69"/><stop offset="100%" stop-color="#20216e"/></linearGradient>
+    <linearGradient id="led" x2="100%" y2="100%"><stop offset="0%" stop-color="#9e6aff"/><stop offset="100%" stop-color="#d5afff"/></linearGradient>
+    <linearGradient id="core" x2="100%" y2="100%"><stop offset="0%" stop-color="#995fff"/><stop offset="100%" stop-color="#6b39fa"/></linearGradient>
+  </defs>
+  <path d="M104 68.48C120.638 56.468 141.365 50 161.669 50C208.34 50 245 84.188 245 130.234C245 161.034 229.631 187.214 207 204V186.92Q207 181.609 203.2 178.558Q207 176.072 207 170.874V159.8Q207 151.89 201 148.5C202.7 96.046 175.628 62.32 135.161 62.32Q118.1 62.32 104 68.48Z" fill="url(#moon)"/>
+  <rect x="29" y="157" width="38" height="10" rx="5" fill="url(#beam)"/>
+  <rect x="11" y="171" width="53" height="10" rx="5" fill="url(#beam)"/>
+  <rect x="34" y="185" width="33" height="10" rx="5" fill="url(#beam)"/>
+  <g transform="translate(75 92) scale(0.43537 0.43295)">
+    <path d="M34 94Q15 84 -4 83M33 106Q12 102 -5 108" fill="none" stroke="#1e1e6d" stroke-linecap="round" stroke-width="10"/>
+    <g transform="translate(294 0) scale(-1 1)"><path d="M34 94Q15 84 -4 83M33 106Q12 102 -5 108" fill="none" stroke="#1e1e6d" stroke-linecap="round" stroke-width="10"/></g>
+    <path d="M19 145Q15 104 37 74Q39 40 51 11C55 1 63 -2 72 2Q93 12 117 30Q147 25 177 30Q201 12 222 2C231 -2 239 1 243 11Q255 40 257 74Q279 104 275 145Z" fill="#1e1e6d"/>
+    <path d="M34 139C29 117 36 93 50 76Q51 46 62 18Q65 10 72 14Q92 24 114 43Q147 35 180 43Q202 24 222 14Q229 10 232 18Q243 46 244 76C258 93 265 117 260 139Z" fill="#fff"/>
+    <path d="M50 76Q67 55 95 47Q81 32 72 27Q68 24 66 30Q62 44 61 62L50 71Z" fill="url(#ear)"/>
+    <g transform="translate(294 0) scale(-1 1)"><path d="M50 76Q67 55 95 47Q81 32 72 27Q68 24 66 30Q62 44 61 62L50 71Z" fill="url(#ear)"/></g>
+    <rect x="96" y="79" width="27" height="41" rx="13.5" fill="#1e1e6d"/>
+    <g transform="translate(294 0) scale(-1 1)"><rect x="96" y="79" width="27" height="41" rx="13.5" fill="#1e1e6d"/></g>
+    <rect x="0" y="138" width="294" height="60" rx="17" fill="url(#server)"/>
+    <rect x="0" y="204" width="294" height="57" rx="17" fill="url(#server)"/>
+    <path fill="#fff" stroke="#1e1e6d" stroke-width="10" stroke-linejoin="round" d="M10 139C10 105 80 105 80 139C80 154 66 158 56 151Q45 159 35 152C25 160 10 156 10 139Z"/><path d="M35 152V142M56 152V141" stroke="#1e1e6d" stroke-width="7" stroke-linecap="round"/>
+    <g transform="translate(294 0) scale(-1 1)"><path fill="#fff" stroke="#1e1e6d" stroke-width="10" stroke-linejoin="round" d="M10 139C10 105 80 105 80 139C80 154 66 158 56 151Q45 159 35 152C25 160 10 156 10 139Z"/><path d="M35 152V142M56 152V141" stroke="#1e1e6d" stroke-width="7" stroke-linecap="round"/></g>
+    <circle cx="189" cy="169" r="10.3" fill="url(#led)"/><circle cx="189" cy="233" r="10.3" fill="#fff"/><circle cx="223" cy="169" r="10.3" fill="url(#core)"/><circle cx="223" cy="233" r="10.3" fill="#fff"/><circle cx="257" cy="169" r="10.3" fill="url(#led)"/><circle cx="257" cy="233" r="10.3" fill="url(#led)"/>
+  </g>
+</svg>

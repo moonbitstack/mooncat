@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>mooncat</title>
+  <defs>
+    <linearGradient id="moon" x2="35%" y2="100%">
+      <stop stop-color="#6641f8"/>
+      <stop offset="1" stop-color="#ddaaff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#moon)" d="M22 14C39 2 62 13 62 32Q62 43 53 50V39Q52 36 50 35C52 17 37 9 22 14Z"/>
+  <path stroke="#9c73ff" stroke-width="3" stroke-linecap="round" d="M6 38H12M2 43H11M7 48H12"/>
+  <path fill="#fff" stroke="#202069" stroke-width="3" stroke-linejoin="round" d="M18 38Q17 32 20 28Q20 23 22 19Q25 19 29 23Q34 22 39 23Q43 19 46 19Q48 23 48 28Q51 32 50 38Z"/>
+  <path fill="#9867ff" d="M23 27L24 22L27 25ZM45 27L44 22L41 25Z"/>
+  <g fill="#202069">
+    <rect x="27" y="28" width="4" height="6" rx="2"/>
+    <rect x="37" y="28" width="4" height="6" rx="2"/>
+    <rect x="16" y="36" width="36" height="8" rx="2.5"/>
+    <rect x="16" y="46" width="36" height="8" rx="2.5"/>
+  </g>
+  <path fill="#fff" stroke="#202069" stroke-width="2" d="M18 36C18 32 26 32 26 36S18 40 18 36ZM42 36C42 32 50 32 50 36S42 40 42 36Z"/>
+  <g fill="#bb93ff">
+    <circle cx="35" cy="40" r="1.6"/>
+    <circle cx="41" cy="40" r="1.6"/>
+    <circle cx="47" cy="40" r="1.6"/>
+    <circle cx="47" cy="50" r="1.6"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="35" cy="50" r="1.6"/>
+    <circle cx="41" cy="50" r="1.6"/>
+  </g>
+</svg>
